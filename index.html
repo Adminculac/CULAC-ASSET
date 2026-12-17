@@ -1,1 +1,1988 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบติดตามการจัดซื้อครุภัณฑ์ — CULAC</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1a2744;
+  --blue: #185FA5;
+  --blue-lt: #E6F1FB;
+  --pink: #C8457A;
+  --purple: #6B3FA0;
+  --purple-lt: #EDE7F6;
+  --purple-mid: #9575CD;
+  --bg: #F5F6FA;
+  --surf: #ffffff;
+  --bdr: #E2E6EF;
+  --bdr2: #C8CEDC;
+  --tx: #1a2744;
+  --tx2: #1F2A44;
+  --tx3: #1F2A44;
+  --green: #1B5E20;
+  --green-bg: #E8F5E9;
+  --amber: #5D3A00;
+  --amber-bg: #FFF8E1;
+  --red: #7B1515;
+  --red-bg: #FFEBEE;
+  --r: 10px;
+  --rs: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sarabun',sans-serif;font-size:15px;background:var(--bg);color:var(--tx);min-height:100vh}
+.shell{display:flex;min-height:100vh}
 
+/* ===== SIDEBAR ===== */
+.sb{width:230px;background:var(--navy);flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-badge{display:inline-block;background:var(--pink);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.5px;margin-bottom:6px}
+.sb-title{color:#fff;font-size:13.5px;font-weight:700;line-height:1.45}
+.sb-sub{color:rgba(255,255,255,.4);font-size:11px;margin-top:2px}
+.sb-nav{padding:8px 0;flex:1;display:flex;flex-direction:column}
+.nav-sec{padding:14px 16px 5px;font-size:11px;font-weight:700;color:rgba(255,255,255,.75);letter-spacing:.4px}
+.nav-step{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.nav-item.active .nav-step{background:var(--pink);border-color:var(--pink);color:#fff}
+.nav-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,.55);font-size:13.5px;cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--pink);font-weight:600}
+.nav-icon{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.sb-foot{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.yr-label{color:rgba(255,255,255,.4);font-size:11px;margin-bottom:5px}
+.yr-sel{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:var(--rs);color:#fff;font-family:'Sarabun',sans-serif;font-size:13px;padding:7px 10px;cursor:pointer}
+.yr-sel option{background:var(--navy)}
+
+/* ===== MAIN ===== */
+.main{margin-left:230px;flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surf);border-bottom:1px solid var(--bdr);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:10px}
+.tb-title{font-size:17px;font-weight:700;color:var(--navy)}
+.tb-sub{font-size:12px;color:var(--tx3);margin-top:1px}
+.tb-acts{display:flex;gap:8px;flex-shrink:0}
+.sync-btn{font-size:12.5px;font-weight:600;color:var(--tx)}
+.sync-btn.ok{color:#1B7E3A;border-color:#A5D6A7}
+.sync-btn.busy{color:var(--blue);border-color:#9FBEE8}
+.sync-btn.err{color:var(--red);border-color:#EFA8A8}
+.content{padding:22px 26px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid var(--bdr);background:var(--surf);color:var(--tx2)}
+.btn:hover{border-color:var(--bdr2);background:var(--bg)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:#1450a0;border-color:#1450a0}
+.btn-pink{background:var(--pink);color:#fff;border-color:var(--pink)}
+.btn-pink:hover{background:#b03a6b}
+.btn-danger{background:var(--surf);color:var(--red);border-color:#EFA8A8}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:4px 10px;font-size:12px}
+
+/* ===== KPI ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:15px 17px}
+.kpi-label{font-size:11.5px;color:var(--tx3);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.kpi-val{font-size:20px;font-weight:700;color:var(--navy);line-height:1.2}
+.kpi-sub{font-size:12px;color:var(--tx3);margin-top:4px}
+.kpi-card.a-blue{border-top:3px solid var(--blue)}
+.kpi-card.a-green{border-top:3px solid #2E7D32}
+.kpi-card.a-amber{border-top:3px solid #B8860B}
+.kpi-card.a-pink{border-top:3px solid var(--pink)}
+.kpi-card.a-purple{border-top:3px solid var(--purple)}
+
+/* ===== CARDS ===== */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:20px;overflow:hidden}
+.card-hdr{padding:13px 17px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-size:14px;font-weight:700;color:var(--navy)}
+.card-body{padding:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* ===== PROGRESS ===== */
+.prg-wrap{margin-bottom:14px}
+.prg-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.prg-name{font-weight:600}
+.prg-bar{height:7px;border-radius:4px;background:var(--bg);overflow:hidden}
+.prg-fill{height:100%;border-radius:4px;background:var(--blue);transition:width .4s}
+.prg-fill.g{background:#2E7D32}
+.prg-fill.a{background:#B8860B}
+.prg-fill.p{background:var(--purple)}
+
+/* ===== BUDGET PANELS ===== */
+.bdg-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px}
+.bdg-panel{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.bdg-panel-hdr{padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+.bdg-panel-hdr.income{background:linear-gradient(135deg,#1450a0,#185FA5);color:#fff}
+.bdg-panel-hdr.gov{background:linear-gradient(135deg,#4a2080,#6B3FA0);color:#fff}
+.bdg-panel-hdr.other{background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff}
+.bdg-panel-title{font-size:14px;font-weight:700}
+.bdg-panel-sub{font-size:12px;opacity:.85}
+.bdg-panel-body{padding:16px 18px}
+.bdg-ring-row{display:flex;align-items:center;gap:18px;margin-bottom:14px}
+.bdg-ring-svg{flex-shrink:0}
+.bdg-ring-info{flex:1}
+.bdg-ring-pct{font-size:28px;font-weight:700;color:var(--navy);line-height:1}
+.bdg-ring-lbl{font-size:12px;color:var(--tx3);margin-top:3px}
+.bdg-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bdg-kpi{background:var(--bg);border-radius:var(--rs);padding:9px 10px;text-align:center}
+.bdg-kpi-val{font-size:18px;font-weight:700;color:var(--navy)}
+.bdg-kpi-lbl{font-size:11px;color:var(--tx3);margin-top:2px}
+.bdg-status-list{margin-top:12px;border-top:1px solid var(--bdr);padding-top:10px}
+.bdg-status-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bdr)}
+.bdg-status-row:last-child{border-bottom:none}
+
+/* ===== TABLE ===== */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:#F8F9FC;padding:9px 11px;text-align:left;font-size:11.5px;font-weight:700;color:var(--tx3);border-bottom:1px solid var(--bdr);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid var(--bdr);vertical-align:top;color:var(--tx)}
+tbody tr:hover td{background:#FAFBFF}
+tbody tr:last-child td{border-bottom:none}
+.tfoot td{background:#F0F2F7;font-weight:700;font-size:13px;border-top:2px solid var(--bdr);color:var(--navy)}
+/* หมวดหมู่ row */
+.cat-row td{background:#F8F9FC;font-weight:700;font-size:12px;color:var(--tx3);padding:6px 11px;letter-spacing:.3px}
+
+/* ===== SPEC CELL ===== */
+.spec-cell{max-width:190px}
+.spec-ul{list-style:none;padding:0}
+.spec-ul li{font-size:12px;color:var(--tx2);padding:1px 0;display:flex;gap:5px}
+.spec-ul li::before{content:"•";color:var(--blue);font-weight:700;flex-shrink:0}
+
+/* ===== BUDGET PILLS ===== */
+.bp{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.bp-income{background:var(--blue-lt);color:#0A3D70}
+.bp-gov{background:var(--purple-lt);color:#3B1F7A}
+.bp-other{background:#E8F5E9;color:#1B5E20}
+
+/* ===== STATUS BADGES ===== */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-pending{background:#ECEFF1;color:#37474F}
+.b-approved{background:var(--blue-lt);color:#0A3D70}
+.b-bidding{background:var(--amber-bg);color:var(--amber)}
+.b-contracted{background:var(--purple-lt);color:#3B1F7A}
+.b-delivered{background:#E1F5EE;color:#0D3D2E}
+.b-completed{background:var(--green-bg);color:var(--green)}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fp{padding:5px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;border:1px solid var(--bdr);color:var(--tx2);background:var(--surf);transition:all .15s;font-family:'Sarabun',sans-serif}
+.fp:hover{border-color:var(--blue);color:var(--blue)}
+.fp.active{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.fp.active-gov{background:var(--purple);color:#fff;border-color:var(--purple);font-weight:600}
+
+/* ===== CATEGORY HEADER in table ===== */
+.cat-hdr{background:#F0F2F7;padding:6px 11px;font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr)}
+
+/* ===== FORM ===== */
+.fsec{margin-bottom:18px}
+.fsec-title{font-size:12px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:11px;padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+.mg-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+table.mg-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.mg-tbl th{background:#EEF2F9;padding:9px 12px;text-align:left;font-size:12.5px;font-weight:700;color:var(--tx);border-bottom:2px solid #C6D2E8;white-space:nowrap}
+table.mg-tbl td{padding:8px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle;color:var(--tx)}
+table.mg-tbl tr.mg-sec td{background:#F2F5FA;font-weight:700;color:var(--navy);padding:7px 12px}
+table.mg-tbl tr.changed td{background:#FFF8E1}
+.mg-in{width:100%;min-width:260px;padding:7px 10px;border:1px solid var(--bdr2);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx);resize:vertical;min-height:38px;line-height:1.4}
+.mg-in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,.1)}
+.mg-done{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.mg-done input{width:18px;height:18px;accent-color:#1B7E3A}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fgrid.c3{grid-template-columns:1fr 1fr 1fr}
+.fgrid.c1{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12.5px;font-weight:600;color:var(--tx)}
+.field input,.field select,.field textarea{padding:7px 10px;border:1px solid var(--bdr2);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx);background:var(--surf);transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,.1)}
+.field textarea{resize:vertical;min-height:65px}
+.req{color:var(--pink)}
+
+/* ===== BULLET EDITOR ===== */
+.bullet-ed{border:1px solid var(--bdr2);border-radius:var(--rs);overflow:hidden}
+.bullet-list{list-style:none;padding:0}
+.bullet-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--bdr)}
+.bullet-item:last-child{border-bottom:none}
+.b-dot{color:var(--blue);font-weight:700;flex-shrink:0}
+.b-input{flex:1;border:none;outline:none;font-family:'Sarabun',sans-serif;font-size:13.5px;color:var(--tx);background:transparent}
+.b-del{width:20px;height:20px;border-radius:50%;background:var(--red-bg);color:var(--red);border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.b-add{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;color:var(--blue);font-size:13px;font-weight:600;border-top:1px dashed var(--bdr);background:#FAFBFF}
+.b-add:hover{background:var(--blue-lt)}
+
+/* ===== ALERT ===== */
+.alert{padding:10px 13px;border-radius:var(--rs);font-size:13.5px;margin-bottom:15px;display:none;border:1px solid;color:var(--tx)}
+.alert-success{background:var(--green-bg);color:var(--green);border-color:#A5D6A7}
+.alert-error{background:var(--red-bg);color:var(--red);border-color:#EF9A9A}
+
+/* ===== MODAL ===== */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.mo-box{background:var(--surf);border-radius:var(--r);width:700px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.mo-hdr{padding:16px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surf);z-index:1}
+.mo-title{font-size:16px;font-weight:700;color:var(--navy)}
+.mo-close{width:28px;height:28px;border-radius:50%;border:1px solid var(--bdr);background:var(--surf);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--tx3)}
+.mo-close:hover{background:var(--bg)}
+.mo-body{padding:20px}
+.mo-foot{padding:13px 20px;border-top:1px solid var(--bdr);display:flex;gap:10px;justify-content:flex-end}
+
+/* ===== CONFIRM ===== */
+.co{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
+.co.open{display:flex}
+.co-box{background:var(--surf);border-radius:var(--r);width:370px;box-shadow:0 8px 30px rgba(0,0,0,.15);padding:24px;text-align:center}
+.co-icon{font-size:34px;margin-bottom:11px}
+.co-title{font-size:16px;font-weight:700;margin-bottom:8px;color:var(--tx)}
+.co-msg{font-size:13.5px;color:var(--tx2);margin-bottom:20px}
+.co-acts{display:flex;gap:10px;justify-content:center}
+
+/* ===== STATUS SELECTOR ===== */
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sopt{padding:8px 10px;border:1.5px solid var(--bdr);border-radius:var(--rs);cursor:pointer;text-align:center;font-size:12.5px;font-weight:500;transition:all .15s;font-family:'Sarabun',sans-serif;color:var(--tx)}
+.sopt:hover{border-color:var(--blue)}
+.sopt.sel{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+
+/* ===== LOG ===== */
+.log-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bdr);align-items:flex-start}
+.log-row:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:5px}
+.log-dot.g{background:var(--green)}
+.log-dot.p{background:var(--purple)}
+.log-cnt{flex:1}
+.log-item{font-size:13.5px;font-weight:600;color:var(--tx)}
+.log-meta{font-size:12px;color:var(--tx3);margin-top:2px}
+
+/* ===== EMPTY ===== */
+.empty{text-align:center;padding:44px 20px;color:var(--tx3)}
+.empty-icon{font-size:34px;margin-bottom:10px}
+.empty-title{font-size:15px;font-weight:600;color:var(--tx2);margin-bottom:5px}
+.empty-sub{font-size:13px;color:var(--tx3)}
+
+/* ===== BUDGET SECTION HEADER in table ===== */
+.budget-section-hdr{padding:8px 11px;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.bsh-income{background:var(--blue)}
+.bsh-gov{background:var(--purple)}
+.bsh-other{background:#388E3C}
+
+/* ===== SUBTOTAL ROW ===== */
+.sub-total-row td{background:#EBF3FC;font-weight:700;color:var(--blue);font-size:13px;border-top:1px solid #B5D4F4}
+.sub-total-row.gov td{background:#EDE7F6;color:var(--purple);border-top:1px solid #CE93D8}
+.grand-total-row td{background:var(--navy);color:#fff;font-weight:700;font-size:14px;border-top:2px solid var(--navy)}
+
+/* ===== REPORT PAGE ===== */
+.rpt-wrap{background:#fff;max-width:800px;margin:0 auto;border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+
+/* Header band — ink-saving: white bg, navy border, pink accent */
+.rpt-header{background:#E9EEF7;padding:0;display:flex;align-items:stretch;border-bottom:3px solid var(--navy)}
+.rpt-header-accent{width:6px;background:var(--pink);flex-shrink:0}
+.rpt-header-body{padding:18px 22px;flex:1}
+.rpt-org{font-size:11.5px;color:var(--navy);margin-bottom:4px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.rpt-title{font-size:21px;font-weight:700;color:var(--navy);margin-bottom:3px;line-height:1.25}
+.rpt-sub{font-size:13.5px;font-weight:600;color:var(--tx)}
+.rpt-meta{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center}
+.rpt-tag{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid}
+.rpt-tag.income{background:#E6F1FB;color:var(--blue);border-color:#C6D2E8}
+.rpt-tag.gov{background:#EDE7F6;color:var(--purple);border-color:#B39DDB}
+.rpt-tag.all{background:#F0F2F7;color:var(--navy);border-color:#C8CEDC}
+.rpt-header-date{margin-left:auto;font-size:12px;font-weight:600;color:var(--tx);text-align:right;line-height:1.7}
+
+/* Progress + ring area */
+.rpt-progress-area{display:flex;gap:16px;padding:18px 22px;background:#F8FAFF;border-bottom:1px solid var(--bdr);align-items:center}
+.ring-box{position:relative;width:84px;height:84px;flex-shrink:0}
+.ring-box svg{transform:rotate(-90deg)}
+.ring-box circle{fill:none;stroke-width:8}
+.ring-bg{stroke:#DDE5F0}
+.ring-fill{stroke:var(--blue);stroke-linecap:round}
+.ring-fill.gov{stroke:var(--purple)}
+.ring-fill.mixed{stroke:var(--navy)}
+.ring-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:700;color:var(--navy)}
+.ring-info{flex:1}
+.ring-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.ring-sub{font-size:13px;color:var(--tx2);line-height:1.7}
+.ring-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+
+/* Stat strip */
+.rpt-stat-row{display:flex;gap:0;border-left:1px solid var(--bdr);border-right:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
+.rpt-stat{flex:1;padding:13px 10px;text-align:center;border-right:1px solid var(--bdr);background:#fff}
+.rpt-stat:last-child{border-right:none}
+.rpt-stat-val{font-size:21px;font-weight:700;color:var(--navy);line-height:1.15}
+.rpt-stat-lbl{font-size:11px;color:var(--tx3);margin-top:3px;font-weight:500;line-height:1.3}
+.rpt-stat.hi .rpt-stat-val{color:var(--blue)}
+.rpt-stat.purple .rpt-stat-val{color:var(--purple)}
+.rpt-stat.green .rpt-stat-val{color:#1B7E3A}
+
+/* Report table */
+.rpt-tables{padding:0 0 4px}
+.rpt-section-hdr{padding:9px 14px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-top:0;border-left:6px solid;border-bottom:2px solid}
+.rpt-section-hdr.income{color:#0F4A85;border-color:var(--blue);background:#DCE9F8}
+.rpt-section-hdr.gov{color:#4A2080;border-color:var(--purple);background:#E8E0F5}
+.rpt-section-hdr.other{color:#1B5E20;border-color:#2E7D32;background:#E3F1E4}
+.rpt-section-hdr span:last-child{color:var(--tx)!important;opacity:1!important}
+table.rpt-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:0}
+table.rpt-tbl th{background:#EEF2F9;padding:8px 12px;text-align:left;font-size:12.5px;font-weight:700;color:var(--tx);border-bottom:2px solid #C6D2E8;white-space:nowrap}
+table.rpt-tbl th.r{text-align:right}
+table.rpt-tbl td{padding:8px 12px;border-bottom:1px solid #EAEEf5;color:var(--tx);font-size:14px;vertical-align:middle}
+table.rpt-tbl tbody tr:hover td{background:#FAFCFF}
+table.rpt-tbl .rpt-cat-row td{background:#F2F5FA;font-size:12.5px;font-weight:700;color:var(--navy);padding:5px 12px;letter-spacing:.3px;text-transform:uppercase}
+table.rpt-tbl .rpt-subtotal td{background:#DCE9F8;font-weight:700;color:#0A3D70;border-top:2px solid #9FBEE8;font-size:13.5px}
+table.rpt-tbl .rpt-subtotal td.r{text-align:right}
+table.rpt-tbl .rpt-subtotal.gov td{background:#E8E0F5;color:#3B1F7A;border-top:2px solid #B39DDB}
+table.rpt-tbl .rpt-grand td{background:#D5DDEC;color:var(--navy);font-weight:700;font-size:15px;border-top:2px solid var(--navy);border-bottom:2px solid var(--navy)}
+table.rpt-tbl .rpt-grand td.r{text-align:right}
+
+/* Status badge (compact for report) */
+.st-free{display:block;font-size:12.5px;font-weight:600;color:var(--navy);line-height:1.4;white-space:normal}
+@media print{.st-free{font-size:10.5px!important;line-height:1.35}}
+.rs{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+
+/* Report selector bar (on-screen only) */
+.rpt-ctrl{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 17px;margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rt-tabs{display:flex;width:100%;border-bottom:2px solid var(--bdr);margin-bottom:4px;gap:4px}
+.rt-tab{font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;padding:8px 16px;border:none;background:none;color:var(--tx);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.rt-tab.active{color:var(--navy);border-bottom-color:var(--pink);font-weight:700}
+/* list report summary row */
+.rpt-bsum.lst{grid-template-columns:130px 1fr 1fr}
+.rpt-bsum.lst .rpt-bsum-money{padding:10px 14px}
+.rpt-spec{list-style:none;margin:0;padding:0;font-size:12.5px;font-weight:400;color:var(--tx);line-height:1.5}
+table.rpt-tbl td.spec-td{vertical-align:middle}
+table.lst-tbl{table-layout:fixed}
+table.lst-tbl th{white-space:normal;vertical-align:bottom;line-height:1.3}
+table.lst-tbl td:nth-child(2),table.lst-tbl td:nth-child(3){word-wrap:break-word}
+table.lst-tbl td:nth-child(n+4){white-space:nowrap}
+table.lst-tbl td:last-child{font-size:12.5px}
+table.prg-tbl td.st-td,table.prg-tbl td.spec-td{white-space:normal}
+table.prg-tbl td.st-td .rs{white-space:normal;line-height:1.35;display:inline-block}
+table.prg-tbl td.spec-td{font-size:12.5px;padding-left:10px!important}
+table.prg-tbl th{font-size:12px;line-height:1.25}
+@media print{
+  table.prg-tbl th{font-size:10.5px!important;padding:4px 3px!important}
+  table.prg-tbl td:nth-child(n+4){font-size:10.5px!important}
+  table.prg-tbl td:first-child{font-size:11px}
+  table.prg-tbl td.spec-td{padding-left:4px!important}
+}
+@media print{
+  table.prg-tbl td,table.prg-tbl th{padding:4px 4px!important}
+  table.prg-tbl td.spec-td{padding-left:10px!important}
+  table.prg-tbl tr.rpt-cat-row td{padding:2px 5px!important;font-size:11.5px}
+  table.prg-tbl td:nth-child(2){font-size:12px;line-height:1.35}
+  table.prg-tbl td.st-td .rs{font-size:10.5px;padding:2px 7px}
+  .rpt-bsum .ring-box.sm{width:52px;height:52px}
+  .rpt-bsum .ring-box.sm svg{width:52px;height:52px}
+  .rpt-bsum-grid{gap:5px!important}
+  .rpt-header-body{padding:10px 16px!important}
+}
+table.lst-tbl tr.rpt-subtotal td,table.lst-tbl tr.rpt-grand td{white-space:nowrap}
+@media print{
+  table.lst-tbl td:nth-child(2){min-width:0!important}
+  table.lst-tbl td,table.lst-tbl th{padding:5px 4px!important}
+  table.lst-tbl td:nth-child(n+4){font-size:11.5px}
+  table.lst-tbl tr.rpt-subtotal td,table.lst-tbl tr.rpt-grand td{font-size:12px!important}
+  .rpt-spec{font-size:11.5px}
+}
+.rpt-spec li::before{content:"– "}
+.rpt-date-in{font-family:'Sarabun',sans-serif;font-size:13.5px;padding:5px 9px;border:1px solid var(--bdr2);border-radius:var(--rs);color:var(--tx)}
+.rpt-ctrl-label{font-size:13px;font-weight:600;color:var(--tx2);flex-shrink:0}
+
+/* Print footer */
+.rpt-footer{padding:12px 22px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx);background:#F8FAFF}
+
+
+/* Per-budget summary (report) — one row per budget */
+.rpt-bsum-grid{display:flex;flex-direction:column;gap:8px;padding:14px 22px;border-bottom:1px solid var(--bdr)}
+.rpt-bsum{display:grid;grid-template-columns:130px 76px minmax(170px,1fr) 2fr;align-items:center;border:1px solid var(--bdr);border-left:6px solid var(--blue);border-radius:6px;background:#fff;break-inside:avoid;overflow:hidden}
+.rpt-bsum.gov{border-left-color:var(--purple)}
+.rpt-bsum.other{border-left-color:#2E7D32}
+.rpt-bsum-hdr{align-self:stretch;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:700;color:#0F4A85;background:#EEF4FB}
+.rpt-bsum.gov .rpt-bsum-hdr{color:#4A2080;background:#F3EEFA}
+.rpt-bsum.other .rpt-bsum-hdr{color:#1B5E20;background:#EEF7EF}
+.rpt-bsum-ring{padding:6px}
+.ring-box.sm{width:64px;height:64px}
+.ring-box.sm .ring-pct{font-size:14px}
+.rpt-bsum-money{padding:6px 10px}
+.rpt-bsum-lbl{font-size:12px;color:var(--tx);font-weight:500}
+.rpt-bsum-amt{font-size:19px;font-weight:700;color:var(--navy)}
+.rpt-bsum-amt span{font-size:12px;font-weight:500}
+.rpt-bsum-stats{display:grid;grid-template-columns:repeat(4,1fr);align-self:stretch;border-left:1px solid var(--bdr)}
+.rpt-bsum-stats div{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:6px 4px;border-right:1px solid var(--bdr)}
+.rpt-bsum-stats div:last-child{border-right:none}
+.rpt-bsum-stats b{font-size:18px;color:var(--navy)}
+.rpt-bsum-stats span{font-size:11px;color:var(--tx);line-height:1.3}
+@media(max-width:640px){.rpt-bsum{grid-template-columns:1fr 76px}.rpt-bsum-hdr{grid-column:1/-1;padding:8px 14px}.rpt-bsum-money{grid-column:1}.rpt-bsum-ring{grid-column:2;grid-row:2}.rpt-bsum-stats{grid-column:1/-1;border-left:none;border-top:1px solid var(--bdr)}}
+.ring-fill.income{stroke:var(--blue)}
+.ring-fill.other{stroke:#2E7D32}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rpt-bsum-grid{padding:10px 0}
+  .rpt-bsum{grid-template-columns:120px 70px minmax(150px,1fr) 2fr}
+  table.rpt-tbl tr{break-inside:avoid;page-break-inside:avoid}
+  table.rpt-tbl .rpt-subtotal,table.rpt-tbl .rpt-grand{break-before:avoid;page-break-before:avoid}
+  table.rpt-tbl thead{display:table-header-group}
+  table.rpt-tbl td,table.rpt-tbl th{padding:5px 7px!important}
+  table.rpt-tbl td:nth-child(2){min-width:220px}
+  table.rpt-tbl td:nth-child(6),table.rpt-tbl th:nth-child(6){white-space:nowrap;width:auto!important}
+  table.rpt-tbl .rpt-cat-row td{padding:3px 7px!important}
+  .rpt-section-hdr{break-after:avoid;page-break-after:avoid}
+  .rpt-section-hdr.next{break-before:page;page-break-before:always}
+  .rpt-header-body{padding:12px 16px}
+  .rpt-footer{break-inside:avoid}
+  body,.shell,.main{min-height:0!important;height:auto!important}
+  .content{padding:0!important}
+  #page-report .card{margin:0!important}
+}
+@media(max-width:640px){.rpt-wrap{overflow-x:auto}table.rpt-tbl{min-width:600px}}
+
+
+/* ===== MOBILE: sidebar becomes top bar ===== */
+@media(max-width:760px){
+  .shell{flex-direction:column}
+  .sb{position:static;width:100%;flex-direction:column}
+  .sb-logo{padding:10px 14px;display:flex;align-items:center;gap:8px}
+  .sb-logo .sb-badge{margin:0}.sb-sub{display:none}.sb-title br{display:none}
+  .sb-nav{flex-direction:row;overflow-x:auto;padding:0 6px;white-space:nowrap}
+  .nav-sec{display:none}
+  .nav-item{padding:9px 10px;border-left:none;border-bottom:3px solid transparent;font-size:13px;flex-shrink:0}
+  .nav-item.active{border-left:none;border-bottom-color:var(--pink)}
+  .nav-bottom{margin:0;border:none;padding:0;display:flex}
+  .sb-foot{display:flex;align-items:center;gap:8px;padding:8px 14px}
+  .yr-label{margin:0;white-space:nowrap}
+  .main{margin-left:0}
+  .topbar{position:static;padding:10px 14px;flex-wrap:wrap}
+  .content{padding:12px}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+}
+
+.na{display:block;text-align:center;color:var(--tx)}
+td.spec-td .rpt-spec,td.spec-cell .spec-ul{text-align:left}
+/* ===== v26 HEADER + UPDATE TABLE ===== */
+.sb{display:none!important}
+.shell{display:block!important}
+.main{width:100%;min-width:0}
+.main{margin-left:0!important}
+.hdr{position:sticky;top:0;z-index:30;background:#fff;border-bottom:3px solid var(--navy);padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hdr-logo{font-weight:700;color:var(--navy);font-size:16px;line-height:1.25}
+.hdr-logo small{display:block;font-size:11.5px;color:var(--pink);font-weight:700;letter-spacing:.5px}
+.hdr-tabs{display:flex;gap:6px;margin-left:14px}
+.hdr-tab{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-weight:700;font-size:14.5px;color:var(--navy);cursor:pointer;border:1.5px solid transparent}
+.hdr-tab:hover{border-color:#C6D2E8}
+.hdr-tab.active{background:#E6EEF9;border-color:#9FB3D6}
+.hdr .nav-item,.hdr .nav-item.active{color:var(--navy)!important;border-left-width:1.5px;margin:0}
+.tb-sub{color:var(--tx)!important;font-weight:600}
+.log-meta{color:var(--tx)!important}
+.tno{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy);font-size:12px}
+.hdr-tab.active .tno{background:var(--pink);border-color:var(--pink);color:#fff}
+.hdr-yr{margin-left:auto;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;color:var(--navy);border:1.5px solid var(--navy);border-radius:8px;padding:6px 10px;background:#fff}
+.hdr-gear{font-size:19px;cursor:pointer;padding:4px 8px;border-radius:8px;border:1.5px solid transparent}
+.hdr-gear.active{border-color:#9FB3D6;background:#E6EEF9}
+.topbar{position:static!important}
+.autosave{font-size:13px;font-weight:700;color:#1B7E3A;align-self:center}
+.set-h{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--bdr)}
+.set-note{font-size:12.5px;color:var(--tx);margin-bottom:10px}
+.set-lb{display:block;font-size:13px;font-weight:600;color:var(--tx);margin:8px 0 5px}
+.set-ta{width:100%;padding:8px 12px;border:1px solid var(--bdr2);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx);line-height:1.6;margin-bottom:6px}
+table.up-tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.up-tbl th{background:#E8EEF8;text-align:left;padding:10px 12px;font-size:13px;font-weight:700;color:var(--tx);white-space:nowrap}
+table.up-tbl td{padding:9px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle;color:var(--tx)}
+table.up-tbl tr.up-sec td{font-weight:700;font-size:15px;color:var(--blue);border-left:5px solid var(--blue);background:#fff}
+table.up-tbl tr.up-sec.gov td{color:var(--purple);border-left-color:var(--purple)}
+table.up-tbl tr.up-sec.other td{color:#2E7D32;border-left-color:#2E7D32}
+.up-name{font-weight:700;color:var(--navy);cursor:pointer}
+.up-name:hover{text-decoration:underline}
+.up-sel{width:100%;min-width:250px;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;color:var(--navy);border:1.5px solid #9FB3D6;border-radius:8px;padding:6px 8px;background:#fff;cursor:pointer}
+.up-sel.done{border-color:#1B7E3A;color:#1B7E3A;background:#EAF6EC}
+.up-bar{display:flex;gap:2px;margin-top:5px}
+.up-bar i{flex:1;max-width:34px;height:5px;border-radius:2px;background:#DCE3EE}
+.up-bar i.on{background:var(--blue)}
+.up-bar.done i.on{background:#1B7E3A}
+.up-amt{width:140px;text-align:right;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;color:var(--navy);border:1.5px solid #9FB3D6;border-radius:8px;padding:6px 10px}
+.up-amt:disabled{border-color:transparent;background:transparent;color:var(--tx)}
+.up-date{font-size:12.5px;font-weight:600;white-space:nowrap}
+.st-step{display:block;font-weight:700;color:var(--navy);font-size:12.5px;line-height:1.35}
+.st-sub{display:block;font-size:11.5px;font-weight:600;color:var(--tx);margin-top:2px}
+@media print{
+  .hdr{display:none!important}
+  .up-sel{border:none!important;background:none!important;-webkit-appearance:none;appearance:none;padding:0;min-width:0;font-size:12px}
+  .up-amt{border:none!important;width:auto;padding:0;font-size:12px}
+  table.up-tbl{font-size:12px}
+  table.up-tbl td,table.up-tbl th{padding:5px 6px!important}
+  table.up-tbl tr{break-inside:avoid}
+  #btn-add{display:none!important}
+  .st-step{font-size:10.5px}.st-sub{font-size:9.5px}
+}
+@media(max-width:760px){.hdr-tabs{margin-left:0;order:3;width:100%}.hdr-tab{flex:1;justify-content:center;font-size:13.5px;padding:8px}.hdr-yr{margin-left:auto}}
+
+/* ===== PRINT ===== */
+@media print{
+  .sb,.tb-acts,.filter-bar,.btn-pink,.rpt-ctrl{display:none!important}
+  /* พิมพ์เฉพาะหน้าที่เปิดอยู่ */
+  .page:not(.active){display:none!important}
+  /* หน้ารายงานมีหัวรายงานของตัวเอง → ซ่อนแถบหัวระบบ; หน้าอื่นใช้แถบหัวระบบเป็นหัวกระดาษ */
+  body.pr-report .topbar{display:none!important}
+  .topbar{position:static!important;border-bottom:2px solid var(--navy);padding:0 0 8px!important;margin-bottom:10px}
+  .content{padding:0!important}
+  /* หน้ารายการครุภัณฑ์: ไม่พิมพ์คอลัมน์จัดการ */
+  #page-items th:last-child,#page-items td:last-child:not([colspan]){display:none!important}
+  #page-items .card-body{display:none!important}
+  #page-items table{font-size:11.5px}
+  #page-items th,#page-items td{padding:5px 6px!important}
+  #page-items tr{break-inside:avoid}
+  #page-items tr.sec-next{break-before:page}
+  /* หน้าอัปเดตความคืบหน้า: ช่องพิมพ์แสดงเป็นข้อความ */
+  #page-manage .card-body{display:none!important}
+  .mg-in{border:none!important;resize:none;padding:0!important;min-height:0!important;box-shadow:none!important;font-size:12.5px;background:transparent}
+  table.mg-tbl{font-size:12.5px}
+  table.mg-tbl tr.changed td{background:none}
+  table.mg-tbl tr{break-inside:avoid}
+  .mg-in::placeholder{color:transparent}
+  #page-manage .tbl-wrap,#page-items .tbl-wrap{overflow:visible!important}
+  .mg-in{min-width:0!important;width:100%}
+  table.mg-tbl{table-layout:fixed}
+  table.mg-tbl th:nth-child(1){width:5%!important} table.mg-tbl th:nth-child(2){width:33%!important}
+  table.mg-tbl th:nth-child(3){width:14%!important} table.mg-tbl th:nth-child(4){width:12%!important}
+  table.mg-tbl th:nth-child(5){width:26%!important} table.mg-tbl th:nth-child(6){width:10%!important}
+  table.mg-tbl td,table.mg-tbl th{padding:5px 6px!important}
+  table.mg-tbl tr.mg-sec td{background:none!important;border-bottom:2px solid var(--navy);color:var(--navy)}
+  table.mg-tbl tr.mg-sec{break-after:avoid}
+  /* แถบหัวงบ / แถวรวม: ไม่ใช้พื้นสีทึบตอนพิมพ์ */
+  .budget-section-hdr{background:none!important;color:var(--navy)!important;border-left:5px solid var(--blue);border-bottom:1.5px solid var(--blue);padding:6px 10px!important}
+  .budget-section-hdr.bsh-gov{border-color:var(--purple)!important;color:var(--purple)!important}
+  #page-items tr.grand-total-row td{background:none!important;color:var(--navy)!important;border-top:2px solid var(--navy);border-bottom:3px double var(--navy)}
+  #page-items tr.sub-total-row td{background:none!important;border-top:1.5px solid var(--bdr2)}
+  .main{margin-left:0}
+  body{background:#fff}
+  .card{box-shadow:none;border:none}
+  .rpt-wrap{max-width:100%;padding:0}
+  table.rpt-tbl{font-size:12.5px}
+  @page{size:A4 portrait;margin:1.5cm}
+}
+/* ===== v28 — หน้าอัปเดตตามแบบที่เลือก + รายงานแบบ Clean Statement ===== */
+:root{--navy:#1B2A5E;--tx:#1F2A44;--pink:#E0457B;--ok:#15803D;--hd2:#E8F0FB}
+body{background:#F4F6FB}
+/* header */
+.hdr{height:68px;padding:0 28px!important;border-bottom:1px solid #DCE3EF!important;box-shadow:0 2px 10px rgba(27,42,94,.05);gap:18px!important;flex-wrap:nowrap!important}
+.hdr-brand{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.hdr-brand img{height:38px;display:block}
+.hdr-brand .dv{width:1px;height:30px;background:#D3DBEA}
+.hdr-brand .nm{font-size:15px;font-weight:700;color:var(--navy);line-height:1.25}
+.hdr-tabs{height:100%;gap:30px!important;margin-left:22px!important}
+.hdr .hdr-tab{height:100%;padding:3px 4px 0!important;border:none!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:none!important;font-size:15px!important;font-weight:600!important;color:var(--tx)!important;margin:0!important}
+.hdr .hdr-tab.active{border-bottom-color:var(--pink)!important;font-weight:700!important;color:var(--navy)!important}
+.hdr .hdr-tab:hover{color:var(--pink)!important}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.hdr .autosave{font-size:13.5px;font-weight:700;color:var(--ok)}
+.hdr-yr{margin:0!important;border:1px solid #C9D3E6!important;border-radius:10px!important;padding:7px 12px!important;font-size:14.5px!important;color:var(--navy)!important;cursor:pointer}
+.hdr .sync-btn{border:1px solid #C9D3E6;border-radius:10px;background:#fff;padding:7px 12px;font-size:13px;font-weight:600;color:var(--navy)}
+.hdr .hdr-gear{width:40px;height:40px;padding:0!important;border:1px solid #C9D3E6!important;border-radius:10px!important;display:flex!important;align-items:center;justify-content:center;color:var(--navy)!important;background:#fff!important;margin:0!important}
+.hdr .hdr-gear.active{border-color:var(--pink)!important;color:var(--pink)!important}
+/* page title bar */
+.topbar{background:transparent!important;border:none!important;padding:26px 28px 8px!important;align-items:center}
+.tb-title{font-size:26px!important;font-weight:700;color:var(--navy);border-left:5px solid var(--pink);padding-left:14px;line-height:1.25}
+.tb-sub{display:none!important}
+.tb-acts{gap:12px!important;align-items:center}
+.tb-acts .btn{padding:10px 20px;border-radius:10px;font-size:15px;font-weight:700;color:var(--navy);border:1px solid #C9D3E6;background:#fff;gap:8px}
+.tb-acts .btn-pink{background:var(--pink)!important;border-color:var(--pink)!important;color:#fff!important}
+.content{padding:14px 28px 32px!important}
+.btn-primary{background:var(--navy);border-color:var(--navy)}
+/* stat cards = ตัวกรอง */
+.mg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.sc{background:#fff;border:1px solid #E3E8F2;border-radius:16px;padding:18px 22px;display:flex;align-items:center;gap:18px;cursor:pointer;box-shadow:0 3px 12px rgba(27,42,94,.06);color:var(--navy);transition:transform .12s,box-shadow .12s;user-select:none}
+.sc:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(27,42,94,.10)}
+.sc .ic{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc .lb{font-size:15px;font-weight:600;color:var(--navy)}
+.sc .n{font-size:32px;font-weight:700;line-height:1.1;color:var(--navy)}
+.sc.all .ic{background:#E8EEF8;color:var(--navy)}
+.sc.pending .ic{background:#FDE8EF;color:var(--pink)}
+.sc.inprogress .ic{background:#E6EEFB;color:#2F5BB7}
+.sc.completed .ic{background:#E5F5EA;color:var(--ok)}
+.sc.on{background:var(--navy);border-color:var(--navy)}
+.sc.on .lb,.sc.on .n{color:#fff}
+.sc.on .ic{background:rgba(255,255,255,.14);color:#fff}
+/* budget card */
+.bcard{background:#fff;border:1px solid #E3E8F2;border-radius:16px;box-shadow:0 3px 12px rgba(27,42,94,.06);padding:4px 16px 16px;margin-bottom:22px}
+.bcard-h{display:flex;align-items:center;gap:12px;padding:14px 6px 12px;font-size:20px;font-weight:700;color:var(--navy)}
+.bcard-h .bi{color:var(--pink);display:flex}
+.bcard-h small{font-size:14.5px;font-weight:600;color:var(--navy)}
+.bcard .tbl-wrap{overflow-x:auto}
+table.up2{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+table.up2 th{background:var(--hd2);color:var(--navy);font-weight:700;font-size:14px;padding:10px 12px;text-align:left;white-space:nowrap}
+table.up2 th:first-child{border-radius:10px 0 0 10px}
+table.up2 th:last-child{border-radius:0 10px 10px 0}
+table.up2 td{padding:7px 12px;border-bottom:1px solid #E8EDF5;vertical-align:middle;color:var(--tx)}
+table.up2 td.c,table.up2 th.c{text-align:center}
+table.up2 td.r,table.up2 th.r{text-align:right}
+table.up2 .num{font-weight:700;white-space:nowrap;color:var(--navy)}
+table.up2 .up-name{font-weight:600;color:var(--tx)}
+table.up2 .up-name:hover{color:var(--pink);text-decoration:none}
+table.up2 tr.tot td{background:#FCEEF3;border-bottom:none;font-weight:700;color:var(--navy);font-size:15.5px;padding:12px}
+table.up2 tr.tot td .big{font-size:19px}
+table.up2 tr.tot td:first-child{border-radius:10px 0 0 10px}
+table.up2 tr.tot td:last-child{border-radius:0 10px 10px 0}
+table.up2 tr.sp td{border:none;padding:4px}
+.up-sel{width:280px!important;min-width:0!important;font-size:14px!important;font-weight:600!important;color:var(--tx)!important;border:1px solid #CBD5E6!important;background-color:#fff!important;border-radius:9px!important;padding:5px 10px!important}
+.up-sel.run{background-color:#EAF1FC!important;border-color:#9DB4DE!important;color:var(--navy)!important;font-weight:700!important}
+.up-sel.done{background-color:#E8F6EC!important;border-color:#9ED3AE!important;color:var(--ok)!important;font-weight:700!important}
+.up-amt{width:136px!important;border:1px solid #9DB4DE!important;background:#F4F8FE!important;border-radius:9px!important;padding:5px 10px!important;color:var(--navy)!important;font-size:14.5px!important}
+.up-amt.done{border-color:#9ED3AE!important;background:#F1FAF3!important;color:var(--ok)!important}
+.up-amt:focus,.up-sel:focus{outline:2px solid #BFD0F0;outline-offset:1px}
+.up-date{font-size:14px!important;font-weight:500!important;white-space:nowrap}
+.mg-empty{background:#fff;border:1px dashed #C9D3E6;border-radius:16px;padding:40px;text-align:center;font-size:15px;font-weight:600;color:var(--navy)}
+/* report — Clean Statement */
+#page-report .card{border:1px solid #E3E8F2;border-radius:16px;box-shadow:0 3px 12px rgba(27,42,94,.06)}
+.rpt-wrap{padding:40px 44px 30px!important;max-width:900px;margin:0 auto;border:none!important;border-radius:0!important}
+table.r2 th,table.up2 th{text-transform:none!important;letter-spacing:0!important}
+table.r2 th{white-space:normal!important}
+table.up2{table-layout:fixed}
+.r2-org{font-size:13px;font-weight:600;color:var(--navy)}
+.r2-h1{font-size:22px;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.35}
+.r2-ul{width:56px;height:3px;background:var(--pink);border-radius:2px;margin:8px 0 6px}
+.r2-asof{font-size:13px;color:var(--navy);font-weight:600}
+.r2-hero{display:flex;align-items:center;gap:26px;margin:20px 0 6px;padding:14px 22px;background:#FDEEF3;border-radius:10px}
+.r2-hero .lb{font-size:13px;font-weight:600;color:var(--navy)}
+.r2-hero .big{font-size:30px;font-weight:700;color:var(--navy);line-height:1.15}
+.r2-hero .big small{font-size:15px;font-weight:600}
+.r2-hero .sep{width:1px;align-self:stretch;background:#F2C6D5}
+.r2-hero .sm{font-size:13px;color:var(--navy);line-height:1.75}
+.r2-hero .sm b{font-size:15px}
+.r2-h2{font-size:15.5px;font-weight:700;color:var(--navy);margin:24px 0 8px;display:flex;align-items:center;gap:8px;break-after:avoid;page-break-after:avoid}
+.r2-h2:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0}
+.r2-h2 span{font-size:13px;font-weight:600}
+table.r2{width:100%;border-collapse:collapse;table-layout:fixed}
+table.r2 th{background:var(--hd2);color:var(--navy);font-weight:700;font-size:12px;padding:7px 6px;text-align:left;border-bottom:1.5px solid var(--navy);line-height:1.3;vertical-align:bottom}
+table.r2 td{padding:7px 6px;border-bottom:1px solid #D6DEEE;vertical-align:top;line-height:1.4;font-size:12.5px;color:var(--tx)}
+table.r2 .r{text-align:right}table.r2 .c{text-align:center}
+table.r2 .nm{font-weight:600;color:var(--navy)}
+table.r2 .num{font-weight:600;white-space:nowrap}
+table.r2 tr.tot td{background:#F3F7FD;font-weight:700;color:var(--navy);border-bottom:1.5px solid var(--navy);border-top:1px solid var(--navy)}
+table.r2 tr{break-inside:avoid;page-break-inside:avoid}
+.r2-bar{height:6px;background:#E6ECF7;border-radius:3px;margin-top:5px}
+.r2-bar i{display:block;height:100%;background:var(--navy);border-radius:3px}
+.s-done{color:var(--ok);font-weight:700}
+.s-run{color:var(--navy);font-weight:700}
+.s-wait{color:var(--tx)}
+.r2-sec.keep{break-inside:avoid;page-break-inside:avoid}
+.r2-note{font-size:12.5px;color:var(--navy);font-weight:600;margin-top:2px}
+.r2-foot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--navy);border-top:1px solid #D6DEEE;margin-top:26px;padding-top:6px}
+@media(max-width:900px){.mg-stats{grid-template-columns:1fr 1fr}.r2-hero{flex-wrap:wrap}}
+@media(max-width:760px){
+  .hdr{height:auto;flex-wrap:wrap!important;padding:8px 14px!important}
+  .hdr-tabs{order:3;width:100%;margin-left:0!important;height:44px;justify-content:space-around}
+  .hdr-brand .nm{font-size:13.5px}.hdr-brand img{height:26px}
+  .hdr .sync-btn{display:none}
+  .topbar{padding:16px 14px 4px!important;flex-wrap:wrap}.tb-title{font-size:20px!important}
+  .content{padding:10px 12px 24px!important}
+  table.up2{min-width:1250px}
+  .bcard{padding:4px 10px 12px}
+  .sc{padding:12px 14px;gap:12px}.sc .ic{width:42px;height:42px}.sc .n{font-size:24px}
+  .rpt-wrap{padding:20px 16px!important}
+}
+@media print{
+  body{background:#fff!important}
+  .topbar{padding:0 0 10px!important}
+  .tb-title{font-size:18px!important;border-left-width:4px}
+  .tb-acts{display:none!important}
+  .content{padding:0!important}
+  .mg-stats{gap:10px;margin-bottom:12px}
+  .sc{box-shadow:none;padding:8px 12px;border-radius:10px;border:1px solid #C9D3E6}
+  .sc.on{background:#fff!important;border:1.5px solid var(--navy)!important}
+  .sc.on .lb,.sc.on .n{color:var(--navy)!important}
+  .sc .ic{width:36px;height:36px;background:none!important}
+  .sc.on .ic{color:var(--navy)!important}
+  .sc .n{font-size:20px}.sc .lb{font-size:12px}
+  .bcard{box-shadow:none;border:none;padding:0;margin-bottom:12px}
+  .bcard-h{font-size:15px;padding:6px 0}
+  .bcard .tbl-wrap{overflow:visible!important}
+  table.up2{font-size:12px}
+  table.up2 th{font-size:11.5px;padding:6px 8px;border-bottom:1.5px solid var(--navy);border-radius:0!important}
+  table.up2 td{padding:5px 8px}
+  table.up2 tr{break-inside:avoid}
+  table.up2 tr.tot td{background:none!important;border-top:1.5px solid var(--navy);border-radius:0!important;font-size:12.5px}
+  table.up2 tr.tot td .big{font-size:13px}
+  .up-sel,.up-sel.run,.up-sel.done{-webkit-appearance:none;appearance:none;border:none!important;background:none!important;background-color:transparent!important;padding:0!important;width:auto!important;font-size:12px!important}
+  .up-amt,.up-amt.done{border:none!important;background:none!important;padding:0!important;width:auto!important;font-size:12px!important}
+  .mg-stats{grid-template-columns:repeat(4,1fr)!important}
+  table.up2{table-layout:auto!important}
+  table.up2 th{width:auto!important}
+  table.up2 th:nth-child(5){width:26%!important}
+  #page-report .card{border:none!important;box-shadow:none!important;border-radius:0!important}
+  .rpt-wrap{padding:0!important;max-width:none}
+  .r2-foot{display:none}
+  table.r2 td{font-size:11.5px;padding:6px 5px}
+  table.r2 th{font-size:11px;padding:6px 5px}
+  .r2-hero{margin-top:14px}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ===== HEADER ===== -->
+<div class="hdr no-print">
+  <div class="hdr-brand"><img src="data:image/png;base64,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" alt="CULAC"><span class="dv"></span><span class="nm">ติดตามการจัดซื้อครุภัณฑ์</span></div>
+  <div class="hdr-tabs">
+    <div class="nav-item hdr-tab active" data-pg="manage" onclick="showPage('manage')">อัปเดตการจัดซื้อ</div>
+    <div class="nav-item hdr-tab" data-pg="report" onclick="showPage('report')">รายงานเสนอกรรมการ</div>
+  </div>
+  <div class="hdr-right">
+    <span class="autosave" id="autosave"></span>
+    <button class="btn sync-btn" id="sync-st" onclick="cloudPull(true)" title="กดเพื่อโหลดข้อมูลล่าสุดจาก Google Sheet">💾 เก็บในเครื่องนี้</button>
+    <select class="hdr-yr" id="yr-sel" onchange="changeYear(this.value)"><option value="2570" selected>ปีงบ 2570</option><option value="2571">ปีงบ 2571</option><option value="2572">ปีงบ 2572</option><option value="2573">ปีงบ 2573</option><option value="2574">ปีงบ 2574</option><option value="2575">ปีงบ 2575</option><option value="2576">ปีงบ 2576</option><option value="2577">ปีงบ 2577</option><option value="2578">ปีงบ 2578</option><option value="2579">ปีงบ 2579</option></select>
+    <div class="nav-item hdr-gear" data-pg="settings" onclick="showPage('settings')" title="ตั้งค่า"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="tb-title" id="tb-title">อัปเดตการจัดซื้อ</div>
+      <div class="tb-sub" id="tb-sub">ปีงบประมาณ 2570</div>
+    </div>
+    <div class="tb-acts">
+      <button class="btn" onclick="printReport()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg> พิมพ์</button>
+      <button class="btn btn-pink" id="btn-add" onclick="openAddModal()"><span style="font-size:20px;line-height:1">+</span> เพิ่มรายการ</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <!-- ยอดรวม row -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <!-- แยกตามงบ -->
+      <div id="budget-panels"></div>
+      <!-- สถานะรวม -->
+      <div class="card" style="margin-top:0">
+        <div class="card-hdr"><div class="card-title">สรุปสถานะรายการทั้งหมด</div></div>
+        <div class="card-body" id="status-area"></div>
+      </div>
+    </div>
+
+    <!-- ITEMS TABLE -->
+    <div class="page" id="page-items">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">รายการครุภัณฑ์ทั้งหมด</div>
+        </div>
+        <div class="card-body" style="padding-bottom:6px">
+          <div class="filter-bar" id="filter-bar"></div>
+        </div>
+        <div class="tbl-wrap" id="tbl-area"></div>
+      </div>
+    </div>
+
+    <!-- MANAGE: อัปเดตการจัดซื้อ -->
+    <div class="page" id="page-manage">
+      <div id="mg-alert" class="alert"></div>
+      <div id="mg-stats"></div>
+      <div id="mg-table"></div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="page" id="page-report">
+      <!-- On-screen controls -->
+      <div class="rpt-ctrl no-print">
+        <span class="rpt-ctrl-label">งบประมาณ:</span>
+        <button class="fp active" id="rf-all" onclick="setRF('all')">ทุกงบประมาณ</button>
+        <button class="fp" id="rf-income" onclick="setRF('income')">งบรายได้</button>
+        <button class="fp" id="rf-gov" onclick="setRF('gov')">งบแผ่นดิน</button>
+        <label class="rpt-ctrl-label" for="rpt-date" style="margin-left:12px">ข้อมูล ณ วันที่:</label>
+        <input type="date" id="rpt-date" class="rpt-date-in" onchange="setRD(this.value)">
+        <span id="rpt-date-th" style="font-size:13.5px;font-weight:700;color:var(--navy)"></span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn" onclick="sendEmailReport()">📧 ส่งรายงานทางอีเมล</button>
+          <button class="btn btn-primary" onclick="printReport()">🖨️ พิมพ์รายงาน A4</button>
+        </div>
+      </div>
+      <!-- Report content -->
+      <div class="card" style="padding:0;overflow:visible">
+        <div class="rpt-wrap" id="rpt-content"></div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="page" id="page-log">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">ประวัติการอัปเดตการจัดซื้อ</div>
+          <button class="btn btn-sm btn-danger" onclick="clearLogs()">ล้างประวัติทั้งหมด</button>
+        </div>
+        <div class="card-body" id="log-area"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="card" style="max-width:580px">
+        <div class="card-hdr"><div class="card-title">⚙️ ตั้งค่าระบบ</div></div>
+        <div class="card-body" style="padding:22px">
+
+          <div style="margin-bottom:22px">
+            <div class="set-h">🕐 ประวัติการอัปเดต</div>
+            <button class="btn" onclick="showPage('log')">ดูประวัติการอัปเดตทั้งหมด</button>
+          </div>
+
+          <div style="margin-bottom:22px">
+            <div class="set-h">💾 สำรองและนำเข้าข้อมูล (ไฟล์ JSON)</div>
+            <div class="set-note">ไฟล์สำรองเก็บรายการครุภัณฑ์ ประวัติการอัปเดต ขั้นตอนการจัดซื้อ และการตั้งค่าอีเมล ของทุกปีงบประมาณ</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="exportJSON()">⬇️ ดาวน์โหลดไฟล์สำรอง</button>
+              <button class="btn" onclick="document.getElementById('bk-file').click()">⬆️ นำเข้าจากไฟล์สำรอง</button>
+              <input type="file" id="bk-file" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+            </div>
+            <div class="set-note" style="margin-top:10px;margin-bottom:0">ก่อนนำเข้า ระบบจะดาวน์โหลดไฟล์สำรองของข้อมูลปัจจุบันให้ก่อนทุกครั้ง</div>
+            <div id="bk-msg" style="margin-top:8px;font-size:13.5px;font-weight:600"></div>
+          </div>
+
+          <div style="margin-bottom:22px">
+            <div class="set-h">🧭 ขั้นตอนการจัดซื้อ (ตัวเลือกในหน้าอัปเดต)</div>
+            <div class="set-note">พิมพ์ 1 ขั้นตอนต่อ 1 บรรทัด ขั้นแรกคือรอดำเนินการ ขั้นสุดท้ายคือแล้วเสร็จ</div>
+            <label class="set-lb">วิธีเฉพาะเจาะจง</label>
+            <textarea id="cfg-steps-spec" rows="6" class="set-ta"></textarea>
+            <label class="set-lb">วิธีประกาศเชิญชวน (E-bidding / E-market / สอบราคา / ประกวดราคา)</label>
+            <textarea id="cfg-steps-ebid" rows="7" class="set-ta"></textarea>
+            <button class="btn btn-primary" onclick="saveSteps()">💾 บันทึกขั้นตอน</button>
+            <span id="steps-saved" style="display:none;margin-left:10px;font-size:13px;color:var(--green);font-weight:600">✓ บันทึกแล้ว</span>
+          </div>
+
+          <div style="margin-bottom:22px">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">📧 การส่งรายงานทางอีเมล</div>
+
+            <div style="margin-bottom:14px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">ชื่อหัวหน้างาน / ผู้รับรายงาน</label>
+              <input id="cfg-boss-name" type="text" placeholder="เช่น สพ.ญ.ดร.นิธิรา อนัคกุล"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx)">
+            </div>
+
+            <div style="margin-bottom:14px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">อีเมลหัวหน้างาน <span style="color:var(--red)">*</span></label>
+              <input id="cfg-boss-email" type="email" placeholder="เช่น boss@chula.ac.th"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx)">
+            </div>
+
+            <div style="margin-bottom:14px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">อีเมล CC (ถ้ามี)</label>
+              <input id="cfg-cc-email" type="email" placeholder="เช่น admin@chula.ac.th"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx)">
+            </div>
+
+            <div style="margin-bottom:18px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">ชื่อผู้จัดทำรายงาน</label>
+              <input id="cfg-sender-name" type="text" placeholder="เช่น นางปาริชาติ ลีอริยะ"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:14px;color:var(--tx)">
+            </div>
+
+            <button class="btn btn-primary" onclick="saveCfg()">💾 บันทึกการตั้งค่า</button>
+            <span id="cfg-saved" style="display:none;margin-left:10px;font-size:13px;color:var(--green);font-weight:600">✓ บันทึกแล้ว</span>
+          </div>
+
+          <div style="margin-bottom:6px">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">☁️ เชื่อมต่อ Google Sheet (Google Apps Script)</div>
+            <div style="margin-bottom:14px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">URL เว็บแอป (ลงท้าย /exec)</label>
+              <input id="cfg-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:13.5px;color:var(--tx)">
+            </div>
+            <div style="margin-bottom:16px">
+              <label style="display:block;font-size:13px;font-weight:600;color:var(--tx);margin-bottom:5px">รหัส API (ถ้าตั้งไว้ใน Code.gs)</label>
+              <input id="cfg-gas-key" type="text" placeholder="เว้นว่างได้"
+                style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:var(--rs);font-family:'Sarabun',sans-serif;font-size:13.5px;color:var(--tx)">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="saveGas()">🔗 บันทึกและเชื่อมต่อ</button>
+              <button class="btn" onclick="cloudPushAll()">⬆️ ส่งข้อมูลในเครื่องนี้ขึ้น Sheet</button>
+            </div>
+            <div id="gas-msg" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--tx)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ===== ADD/EDIT MODAL ===== -->
+<div class="mo" id="mo">
+  <div class="mo-box">
+    <div class="mo-hdr">
+      <div class="mo-title" id="mo-title">เพิ่มรายการครุภัณฑ์</div>
+      <button class="mo-close" onclick="closeMo()">✕</button>
+    </div>
+    <div class="mo-body">
+      <div id="mo-alert" class="alert"></div>
+      <div class="fsec">
+        <div class="fsec-title">ข้อมูลทั่วไป</div>
+        <div class="fgrid" style="margin-bottom:12px">
+          <div class="field">
+            <label>ชื่อรายการครุภัณฑ์ <span class="req">*</span></label>
+            <input type="text" id="f-name" placeholder="เช่น เครื่องคอมพิวเตอร์ All in one">
+          </div>
+          <div class="field">
+            <label>ประเภทงบประมาณ <span class="req">*</span></label>
+            <select id="f-budget">
+              <option value="income">งบรายได้</option>
+              <option value="gov">งบแผ่นดิน</option>
+              <option value="other">งบอื่นๆ</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgrid" style="margin-bottom:12px">
+          <div class="field">
+            <label>หมวดหมู่ครุภัณฑ์</label>
+            <select id="f-category">
+              <option value="">-- เลือกหมวดหมู่ --</option>
+              <option>ครุภัณฑ์คอมพิวเตอร์</option>
+              <option>ครุภัณฑ์สำนักงาน</option>
+              <option>ครุภัณฑ์โรงงาน</option>
+              <option>ครุภัณฑ์โฆษณาและเผยแพร่</option>
+              <option>ครุภัณฑ์วิทย์ฯและการแพทย์</option>
+              <option>อื่นๆ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>วิธีการจัดซื้อ <span class="req">*</span></label>
+            <select id="f-method">
+              <option>เฉพาะเจาะจง</option>
+              <option>E-bidding</option>
+              <option>E-market</option>
+              <option>สอบราคา</option>
+              <option>ประกวดราคา</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgrid c3" style="margin-bottom:12px">
+          <div class="field">
+            <label>จำนวน</label>
+            <input type="number" id="f-qty" min="1" placeholder="0" oninput="calcTotal()">
+          </div>
+          <div class="field">
+            <label>หน่วยนับ</label>
+            <input type="text" id="f-unit" placeholder="เครื่อง, ตู้, กรง">
+          </div>
+          <div class="field">
+            <label>ราคาต่อหน่วย (บาท)</label>
+            <input type="number" id="f-price" min="0" placeholder="0.00" oninput="calcTotal()">
+            <div style="font-size:11.5px;color:var(--tx);margin-top:3px">แสดงในตารางและรายงานเมื่อเริ่มดำเนินการจัดซื้อ</div>
+          </div>
+        </div>
+        <div class="fgrid" style="margin-bottom:0">
+          <div class="field">
+            <label>วงเงินงบประมาณ (บาท) <span class="req">*</span></label>
+            <input type="number" id="f-budget-amt" min="0" placeholder="0.00">
+          </div>
+          <div class="field">
+            <label>งบประมาณรวม (คำนวณ)</label>
+            <input type="text" id="f-total" readonly style="background:#F8F9FC;font-weight:700;color:var(--blue)">
+          </div>
+        </div>
+      </div>
+      <div class="fsec">
+        <div class="fsec-title">คุณลักษณะพิเศษ</div>
+        <div class="bullet-ed">
+          <ul class="bullet-list" id="spec-list"></ul>
+          <div class="b-add" onclick="addBullet()"><span style="font-size:16px;line-height:1">+</span> เพิ่มคุณลักษณะ</div>
+        </div>
+      </div>
+      <div class="fsec" style="margin-bottom:0">
+        <div class="fsec-title">หมายเหตุ</div>
+        <div class="field">
+          <textarea id="f-note" placeholder="ข้อมูลเพิ่มเติม (ถ้ามี)"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mo-foot">
+      <button class="btn btn-danger" id="mo-del" style="margin-right:auto;display:none" onclick="closeMo();confirmDel(EID)">ลบรายการนี้</button>
+      <button class="btn" onclick="closeMo()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveItem()">บันทึกรายการ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIRM DELETE ===== -->
+<div class="co" id="co">
+  <div class="co-box">
+    <div class="co-icon">🗑️</div>
+    <div class="co-title">ยืนยันการลบ?</div>
+    <div class="co-msg" id="co-msg">รายการนี้จะถูกลบออกจากระบบ</div>
+    <div class="co-acts">
+      <button class="btn" onclick="closeCo()">ยกเลิก</button>
+      <button class="btn btn-danger" id="co-ok">ลบรายการ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== CONFIG ========== */
+const BL = {income:'งบรายได้', gov:'งบแผ่นดิน', other:'งบอื่นๆ'};
+const BC = {income:'bp-income', gov:'bp-gov', other:'bp-other'};
+const BFill = {income:'bsh-income', gov:'bsh-gov', other:'bsh-other'};
+const SL = [
+  {k:'pending',   l:'รอดำเนินการ',              c:'b-pending'},
+  {k:'inprogress',l:'กำลังดำเนินการ',           c:'b-bidding'},
+  {k:'completed', l:'จัดซื้อครุภัณฑ์แล้วเสร็จ', c:'b-completed'}
+];
+/* ===== ขั้นตอนการจัดซื้อ (v26) — ความคืบหน้าเลือกจากขั้นตอน ไม่ต้องพิมพ์เอง ===== */
+const STEPS_DEFAULT={
+  spec:['รอดำเนินการ','จัดทำรายงานขอซื้อ / ขออนุมัติ','ขอใบเสนอราคา / ตกลงราคา','ออกใบสั่งซื้อ (PO)','ส่งมอบและตรวจรับ','จัดซื้อครุภัณฑ์แล้วเสร็จ'],
+  ebid:['รอดำเนินการ','จัดทำ TOR / ราคากลาง','ประกาศเชิญชวน (e-GP)','ยื่นข้อเสนอ / พิจารณาผล','ประกาศผู้ชนะ / ลงนามสัญญา','ส่งมอบและตรวจรับ','จัดซื้อครุภัณฑ์แล้วเสร็จ']
+};
+function stepKey(method){ return /เฉพาะ/.test(method||'')?'spec':'ebid'; }
+function stepList(item){
+  const c=getCfg(); const k=stepKey(item.method);
+  const l=c.steps&&Array.isArray(c.steps[k])&&c.steps[k].length>=2?c.steps[k]:STEPS_DEFAULT[k];
+  return l;
+}
+/* ขั้นที่เริ่มกรอกมูลค่าจัดซื้อจริงได้ = ขั้นออกใบสั่งซื้อ / ลงนามสัญญา */
+function amtFrom(list){ const i=list.findIndex(x=>/สั่งซื้อ|สัญญา/.test(x)); return i>0?i:Math.max(1,list.length-3); }
+function setStatusFromStep(i){
+  const n=stepList(i).length;
+  i.step=Math.max(0,Math.min(Number(i.step)||0,n-1));
+  i.status=i.step>=n-1?'completed':i.step>0?'inprogress':'pending';
+  i.stepName=stepList(i)[i.step];
+  return i;
+}
+function thShort(iso){ if(!iso)return ''; const [y,m,d]=iso.split('-').map(Number);
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  return d+' '+M[m-1]+' '+String((y+543)%100).padStart(2,'0'); }
+/* สถานะเดิม (v20 และก่อนหน้า) → แปลงเป็นข้อความความคืบหน้า */
+const LEGACY = {approved:'อนุมัติแล้ว',bidding:'ประกาศ e-bidding / เสนอราคา',contracted:'ทำสัญญาแล้ว',delivered:'ส่งมอบแล้ว'};
+function normItem(i){
+  if(i.step==null){
+    // ย้ายข้อมูลจากเวอร์ชันก่อน: ข้อความความคืบหน้าเดิมเก็บเป็นหมายเหตุ
+    const old=i.progress||LEGACY[i.status]||'';
+    if(old) i.note=(i.note?i.note+'\n':'')+'ความคืบหน้าเดิม: '+old;
+    if(i.status==='completed'){
+      i.step=stepList(i).length-1;
+      if(i.actualAmt==null&&i.unitPrice) i.actualAmt=Number(i.qty||1)*Number(i.unitPrice);
+    } else i.step=0;
+    i.progress='';
+  }
+  return setStatusFromStep(i);
+}
+/* ข้อความสถานะที่แสดง: ความคืบหน้าที่พิมพ์เอง */
+function stLabel(i){ setStatusFromStep(i); return i.stepName; }
+function stCell(i){
+  /* v28: ตัวหนังสือสีตามสถานะ ไม่มีป้าย ไม่มี "ขั้นที่ x/n" ไม่มีวันที่ */
+  setStatusFromStep(i);
+  if(i.status==='pending') return `<span class="s-wait">รอดำเนินการ</span>`;
+  if(i.status==='completed') return `<span class="s-done">${esc(i.stepName)}</span>`;
+  return `<span class="s-run">${esc(i.stepName)}</span>`;
+}
+/* ความคืบหน้า % ของรายการ = ขั้นที่ไปถึง เทียบกับจำนวนขั้นทั้งหมด */
+function stepPct(i){ const n=stepList(i).length; return n>1?(setStatusFromStep(i).step)/(n-1):0; }
+const SM = Object.fromEntries(SL.map(s=>[s.k,s]));
+const PG = {dashboard:'ภาพรวมการจัดซื้อครุภัณฑ์',items:'รายการครุภัณฑ์ทั้งหมด',manage:'อัปเดตการจัดซื้อ',log:'ประวัติการอัปเดตการจัดซื้อ',report:'รายงานเสนอกรรมการ',settings:'ตั้งค่าระบบ'};
+
+/* ========== DEFAULT DATA ========== */
+const DEF2569 = [
+  {id:1,name:'ตู้เก็บเอกสาร',budget:'income',category:'ครุภัณฑ์สำนักงาน',qty:2,unit:'ตู้',unitPrice:68000,budgetAmt:136000,method:'เฉพาะเจาะจง',status:'completed',specs:['ตู้กันไฟ มาตรฐาน UL 350','ขนาดไม่น้อยกว่า 60×45×100 ซม.','สำหรับเอกสาร GLP'],note:''},
+  {id:2,name:'ตู้เอกสารลูกบานเปิด',budget:'income',category:'ครุภัณฑ์สำนักงาน',qty:3,unit:'ตู้',unitPrice:8500,budgetAmt:25500,method:'เฉพาะเจาะจง',status:'completed',specs:['เหล็กหนาไม่น้อยกว่า 0.6 มม.','4 ชั้น'],note:''},
+  {id:3,name:'ตู้แช่ -20',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:1,unit:'ตู้',unitPrice:190000,budgetAmt:190000,method:'เฉพาะเจาะจง',status:'completed',specs:['อุณหภูมิ -20°C ± 2°C','ความจุไม่น้อยกว่า 300 ลิตร','มีระบบ alarm เมื่ออุณหภูมิเกินค่ากำหนด'],note:''},
+  {id:4,name:'กรงกระต่าย',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:2,unit:'กรง',unitPrice:428000,budgetAmt:856000,method:'E-bidding',status:'bidding',specs:['ระบบ IVC (Individually Ventilated Cage)','วัสดุ Polysulfone หรือเทียบเท่า','ความจุไม่น้อยกว่า 20 ช่อง/กรง'],note:''},
+  {id:5,name:'เครื่องวัดอุณหภูมิความชื้น',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:6,unit:'เครื่อง',unitPrice:14500,budgetAmt:87000,method:'เฉพาะเจาะจง',status:'completed',specs:['วัดอุณหภูมิช่วง 0–50°C','วัด RH 10–95%','มี data logger บันทึกค่า'],note:''},
+  {id:6,name:'พัดลมฝังกลม',budget:'income',category:'ครุภัณฑ์สำนักงาน',qty:1,unit:'เครื่อง',unitPrice:8000,budgetAmt:8000,method:'เฉพาะเจาะจง',status:'completed',specs:['ขนาด 6 นิ้ว','แรงดัน 220V/50Hz'],note:''},
+  {id:7,name:'ตู้เย็นห้องปฏิบัติการ',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:1,unit:'เครื่อง',unitPrice:40000,budgetAmt:40000,method:'เฉพาะเจาะจง',status:'completed',specs:['อุณหภูมิ 2–8°C','ความจุไม่น้อยกว่า 200 ลิตร','ไม่มีสารทำความเย็น CFC'],note:''}
+];
+
+const DEF2570 = [
+  // งบรายได้
+  {id:1,name:'เครื่องคอมพิวเตอร์ All in one',budget:'income',category:'ครุภัณฑ์คอมพิวเตอร์',qty:1,unit:'เครื่อง',unitPrice:40000,budgetAmt:175000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:2,name:'รถเข็นเหล็กไต่บันได แบบพับได้',budget:'income',category:'ครุภัณฑ์สำนักงาน',qty:1,unit:'เครื่อง',unitPrice:null,budgetAmt:4000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:3,name:'แม่แรงตะเข้',budget:'income',category:'ครุภัณฑ์โรงงาน',qty:null,unit:'',unitPrice:null,budgetAmt:6000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:4,name:'โทรทัศน์',budget:'income',category:'ครุภัณฑ์โฆษณาและเผยแพร่',qty:null,unit:'',unitPrice:null,budgetAmt:30000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:5,name:'เครื่องเก็บข้อมูลกล้อง',budget:'income',category:'ครุภัณฑ์โฆษณาและเผยแพร่',qty:null,unit:'',unitPrice:null,budgetAmt:50000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:6,name:'เครื่องควบคุมการให้สารละลายทางหลอดเลือดดำระบบอัตโนมัติ',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:1,unit:'ตู้',unitPrice:1000000,budgetAmt:80000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:7,name:'เครื่องตรวจติดตามและควบคุมอุณหภูมิร่างกายสำหรับสัตว์',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:null,unit:'',unitPrice:null,budgetAmt:120000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:8,name:'เครื่องให้ความอบอุ่นด้วยระบบหมุนเวียนน้ำ',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:null,unit:'',unitPrice:null,budgetAmt:110000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:9,name:'ตู้เก็บเครื่องกระตุกหัวใจพร้อม ALARM แบบตั้งพื้น',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:null,unit:'',unitPrice:null,budgetAmt:20000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  {id:10,name:'แว่นขยายชนิดเลนส์ฝังในตัวกรอบ',budget:'income',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:10,unit:'กรง',unitPrice:52000,budgetAmt:264000,method:'เฉพาะเจาะจง',status:'pending',specs:[],note:''},
+  // งบแผ่นดิน
+  {id:11,name:'เครื่องดมยาสลบพร้อมเครื่องช่วยหายใจสำหรับสัตว์',budget:'gov',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:null,unit:'',unitPrice:null,budgetAmt:780000,method:'E-bidding',status:'pending',specs:[],note:''},
+  {id:12,name:'เครื่องติดตามสัญญาณชีพ และวัดก๊าซในการวางยาสลบสำหรับสัตว์',budget:'gov',category:'ครุภัณฑ์วิทย์ฯและการแพทย์',qty:null,unit:'',unitPrice:null,budgetAmt:840000,method:'E-bidding',status:'pending',specs:[],note:''}
+];
+
+/* ========== STATE ========== */
+let CY='2570', BF='all', EID=null, DID=null, SS='';
+
+/* ========== STORAGE ========== */
+function sk(y){return 'culac_items_'+y}
+function lk(y){return 'culac_log_'+y}
+function loadItems(y){
+  const r=localStorage.getItem(sk(y));
+  if(r)return JSON.parse(r).map(normItem);
+  // ข้อมูลตั้งต้น: เก็บในเครื่องเท่านั้น ไม่ส่งขึ้น Sheet (กันทับข้อมูลจริงในเครื่องใหม่)
+  if(y==='2569'){const d=DEF2569.map(i=>normItem({...i}));localStorage.setItem(sk(y),JSON.stringify(d));return d}
+  if(y==='2570'){const d=DEF2570.map(i=>normItem({...i}));localStorage.setItem(sk(y),JSON.stringify(d));return d}
+  return[];
+}
+function save(y,d){localStorage.setItem(sk(y),JSON.stringify(d));cloudPush('items_'+y,d)}
+function loadLogs(y){const r=localStorage.getItem(lk(y));return r?JSON.parse(r):[]}
+function saveLogs(y,d){localStorage.setItem(lk(y),JSON.stringify(d));cloudPush('logs_'+y,d)}
+function GI(){return loadItems(CY)}
+function GL(){return loadLogs(CY)}
+
+/* ========== UTIL ========== */
+function fmt(n){return Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function nid(items){return items.length?Math.max(...items.map(i=>i.id))+1:1}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function showAlert(id,msg,type){
+  const el=document.getElementById(id);
+  el.textContent=msg;el.className='alert alert-'+type;el.style.display='block';
+  setTimeout(()=>el.style.display='none',4500);
+}
+
+/* ========== NAV ========== */
+let RF='all'; // report filter
+let RT='progress'; // v26: รายงานเดียว = รายงานความคืบหน้าเสนอคณะกรรมการบริหาร
+let RD=''; // วันที่ของรายงาน (ISO yyyy-mm-dd) — ว่าง = วันนี้
+function rptDate(){ if(!RD) return thDate(); const [y,m,d]=RD.split('-').map(Number); return thDate(new Date(y,m-1,d)); }
+function setRD(v){ RD=v; renderReport(); }
+function showRDth(){ const e=document.getElementById('rpt-date-th'); if(e) e.textContent='= '+rptDate(); }
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+/* ท้ายกระดาษทุกหน้าเวลาพิมพ์ (page margin box) */
+function setPrintFooter(now,orient){
+  let st=document.getElementById('pg-foot-style');
+  if(!st){st=document.createElement('style');st.id='pg-foot-style';document.head.appendChild(st);}
+  const q=t=>'"'+String(t).replace(/"/g,'\\"')+'"';
+  st.textContent='@media print{@page{size:A4 '+(orient||'portrait')+';margin:1.5cm 1.5cm 1.8cm;'+
+    '@bottom-left{content:'+q('ระบบติดตามการจัดซื้อครุภัณฑ์ CULAC • ปีงบประมาณ '+CY+' • ข้อมูล ณ วันที่ '+now)+';font-family:Sarabun,sans-serif;font-size:9pt;color:#1a2744;border-top:.5pt solid #1a2744;vertical-align:top;padding-top:4pt}'+
+    '@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font-family:Sarabun,sans-serif;font-size:9pt;color:#1a2744;border-top:.5pt solid #1a2744;vertical-align:top;padding-top:4pt}}'+
+    '.rpt-footer{display:none!important}}';
+}
+
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(ni=>ni.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.querySelector('.nav-item[data-pg="'+n+'"]')?.classList.add('active');
+  document.getElementById('tb-title').textContent=PG[n]+((n==='manage'||n==='report')?' ปีงบประมาณ '+CY:'');
+  document.getElementById('tb-sub').textContent='ปีงบประมาณ '+CY;
+  if(n==='dashboard')renderDash();
+  if(n==='items')renderItems();
+  if(n==='manage')renderManage();
+  if(n==='log')renderLog();
+  if(n==='report'){const di=document.getElementById('rpt-date');if(di&&!di.value)di.value=RD||todayISO();renderReport();}
+  if(n==='settings')loadCfgForm();
+  window.scrollTo(0,0);
+  const ba=document.getElementById('btn-add'); if(ba) ba.style.display=n==='manage'?'':'none';
+}
+
+function setRT(t){
+  RT=t; try{localStorage.setItem('culac_rt',t)}catch(e){}
+  ['list','progress'].forEach(k=>{const el=document.getElementById('rt-'+k);if(el)el.className='rt-tab'+(k===t?' active':'')});
+  renderReport();
+}
+function setRF(f){
+  RF=f;
+  ['all','income','gov'].forEach(k=>{
+    const el=document.getElementById('rf-'+k);
+    if(!el)return;
+    el.className='fp'+(k===f?' active':'');
+  });
+  renderReport();
+}
+
+/* ราคาต่อหน่วยแสดงเมื่อเริ่มดำเนินการจัดซื้อแล้ว (สถานะไม่ใช่ "รอดำเนินการ") */
+function purchaseAmt(item){ return Number(item.actualAmt)||0; }
+function showPrice(item){ return !!item.unitPrice && item.status && item.status!=='pending'; }
+function getStepsCfg(){ const c=getCfg(); return {spec:(c.steps&&c.steps.spec)||STEPS_DEFAULT.spec, ebid:(c.steps&&c.steps.ebid)||STEPS_DEFAULT.ebid}; }
+function thDate(d){
+  d=d||new Date();
+  const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  return d.getDate()+' '+months[d.getMonth()]+' '+(d.getFullYear()+543);
+}
+
+/* ========== SETTINGS & EMAIL ========== */
+function getCfg(){
+  try{return JSON.parse(localStorage.getItem('culac_cfg')||'{}')}catch(e){return{}}
+}
+function saveCfg(){
+  const cfg={
+    bossName:document.getElementById('cfg-boss-name').value.trim(),
+    bossEmail:document.getElementById('cfg-boss-email').value.trim(),
+    ccEmail:document.getElementById('cfg-cc-email').value.trim(),
+    senderName:document.getElementById('cfg-sender-name').value.trim()
+  };
+  localStorage.setItem('culac_cfg',JSON.stringify(cfg));
+  cloudPush('cfg',cfg);
+  const el=document.getElementById('cfg-saved');
+  el.style.display='inline';
+  setTimeout(()=>el.style.display='none',2500);
+}
+function loadCfgForm(){
+  loadStepsForm();
+  const cfg=getCfg(), g=gasCfg();
+  document.getElementById('cfg-gas-url').value=g.url||'';
+  document.getElementById('cfg-gas-key').value=g.key||'';
+  document.getElementById('cfg-boss-name').value=cfg.bossName||'';
+  document.getElementById('cfg-boss-email').value=cfg.bossEmail||'';
+  document.getElementById('cfg-cc-email').value=cfg.ccEmail||'';
+  document.getElementById('cfg-sender-name').value=cfg.senderName||'';
+}
+function sendEmailReport(){
+  const cfg=getCfg();
+  if(!cfg.bossEmail){
+    alert('กรุณาตั้งค่าอีเมลหัวหน้างานก่อน\n(เมนู ⚙️ ตั้งค่า)');
+    showPage('settings');
+    return;
+  }
+  const it=GI();
+  const fil=RF==='all'?it:it.filter(i=>i.budget===RF);
+  const total=fil.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+  const done=fil.filter(i=>i.status==='completed').length;
+  const inprog=fil.filter(i=>!['pending','completed'].includes(i.status)).length;
+  const pending=fil.filter(i=>i.status==='pending').length;
+  const pct=fil.length?Math.round(done/fil.length*100):0;
+  const incTot=it.filter(i=>i.budget==='income').reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+  const govTot=it.filter(i=>i.budget==='gov').reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+
+  const bossTitle=cfg.bossName?('เรียน '+cfg.bossName):'เรียน ผู้บังคับบัญชา';
+  const sender=cfg.senderName||'ผู้จัดทำรายงาน';
+
+  let rows='';
+  let idx=0;
+  const budgetOrder=['income','gov','other'];
+  budgetOrder.forEach(b=>{
+    const bRows=fil.filter(i=>i.budget===b);
+    if(!bRows.length)return;
+    rows+='\n['+BL[b]+']\n';
+    bRows.forEach(item=>{
+      idx++;
+      const s=SM[item.status]||SM.pending;
+      rows+='  '+idx+'. '+item.name+'\n';
+      rows+='     วงเงิน: '+fmt(item.budgetAmt)+' บาท  |  '+(RT==='list'?'วิธีจัดซื้อ: '+item.method:'ขั้นตอน: '+stLabel(item)+(item.actualAmt?'\n     มูลค่าจัดซื้อจริง: '+fmt(item.actualAmt)+' บาท':''))+'\n';
+    });
+  });
+
+  const subj=encodeURIComponent((RT==='list'?'รายการจัดซื้อครุภัณฑ์ประจำปีงบประมาณ ':'รายงานความคืบหน้าการจัดซื้อครุภัณฑ์ประจำปีงบประมาณ ')+CY+' | CULAC');
+  const body=encodeURIComponent(
+    bossTitle+'\n\n'+
+    (RT==='list'?'ขอส่งรายการจัดซื้อครุภัณฑ์ประจำปีงบประมาณ พ.ศ. ':'ขอส่งรายงานความคืบหน้าการจัดซื้อครุภัณฑ์ประจำปีงบประมาณ พ.ศ. ')+CY+' ข้อมูล ณ วันที่ '+rptDate()+'\n\n'+
+    '═══ สรุปแยกตามงบประมาณ ═══\n'+
+    ['income','gov','other'].filter(k=>fil.some(i=>i.budget===k)).map(k=>{
+      const r=fil.filter(i=>i.budget===k);
+      const d=r.filter(i=>i.status==='completed').length;
+      const ip=r.filter(i=>!['pending','completed'].includes(i.status)).length;
+      const pd=r.filter(i=>i.status==='pending').length;
+      const pc=r.length?Math.round(d/r.length*100):0;
+      return '['+BL[k]+']\n'+
+        '  วงเงิน          : '+fmt(r.reduce((s,i)=>s+Number(i.budgetAmt||0),0))+' บาท\n'+
+        '  รายการ          : '+r.length+' รายการ\n'+
+        (RT==='list'?'':'  แล้วเสร็จ        : '+d+' รายการ ('+pc+'%)\n'+
+        '  กำลังดำเนินการ  : '+ip+' รายการ\n'+
+        '  รอดำเนินการ      : '+pd+' รายการ\n');
+    }).join('\n')+'\n'+
+    '═══ รายละเอียดรายการ ═══'+rows+'\n\n'+
+    'จึงเรียนมาเพื่อโปรดทราบ\n\n'+
+    sender+'\n'+
+    'ฝ่ายบริหารทั่วไปและซ่อมบำรุง — ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย\n'+
+    'วันที่ '+rptDate()
+  );
+
+  let mailto='mailto:'+cfg.bossEmail+'?subject='+subj+'&body='+body;
+  if(cfg.ccEmail)mailto='mailto:'+cfg.bossEmail+'?cc='+encodeURIComponent(cfg.ccEmail)+'&subject='+subj+'&body='+body;
+  window.location.href=mailto;
+}
+
+function fmtN(n){ n=Number(n)||0; return Number.isInteger(n)?n.toLocaleString('th-TH'):fmt(n); }
+function renderReport(){
+  const it=GI();
+  const fil=(RF==='all'?it:it.filter(i=>i.budget===RF)).map(setStatusFromStep);
+  const now=rptDate();
+  setPrintFooter(now); showRDth();
+  const D='<span class="na">—</span>';
+  const cnt=a=>({d:a.filter(i=>i.status==='completed').length,r:a.filter(i=>i.status==='inprogress').length,p:a.filter(i=>i.status==='pending').length});
+  const sumB=a=>a.reduce((x,i)=>x+Number(i.budgetAmt||0),0);
+  const sumA=a=>a.reduce((x,i)=>x+purchaseAmt(i),0);
+  const pct=a=>a.length?Math.round(a.reduce((x,i)=>x+stepPct(i),0)/a.length*100):0;
+  const bar=p=>`<b>${p}%</b><div class="r2-bar"><i style="width:${p}%"></i></div>`;
+  const present=['income','gov','other'].filter(b=>fil.some(i=>i.budget===b));
+  const C=cnt(fil), TB=sumB(fil), TA=sumA(fil);
+
+  let h=`<div class="r2-org">ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย</div>
+    <div class="r2-h1">รายงานความคืบหน้าการจัดซื้อครุภัณฑ์ ประจำปีงบประมาณ ${CY}</div>
+    <div class="r2-ul"></div>
+    <div class="r2-asof">ข้อมูล ณ วันที่ ${now}</div>
+    ${RF!=='all'?`<div class="r2-note">แหล่งงบประมาณ ${BL[RF]}</div>`:''}`;
+  if(!fil.length){
+    document.getElementById('rpt-content').innerHTML=h+'<div class="r2-hero"><div class="sm">ยังไม่มีรายการครุภัณฑ์</div></div>';
+    return;
+  }
+  h+=`<div class="r2-hero">
+      <div><div class="lb">จัดซื้อแล้วเสร็จ</div><div class="big">${C.d} <small>จาก ${fil.length} รายการ</small></div></div>
+      <div class="sep"></div>
+      <div class="sm">กำลังดำเนินการ <b>${C.r}</b> รายการ<br>รอดำเนินการ <b>${C.p}</b> รายการ</div>
+      <div class="sep"></div>
+      <div class="sm">วงเงินงบประมาณรวม <b>${fmtN(TB)}</b> บาท<br>มูลค่าจัดซื้อแล้ว <b>${fmtN(TA)}</b> บาท</div>
+    </div>`;
+
+  /* สรุปตามแหล่งงบประมาณ */
+  h+=`<div class="r2-h2">สรุปตามแหล่งงบประมาณ</div>
+    <table class="r2"><colgroup><col style="width:12%"><col style="width:7%"><col style="width:17%"><col style="width:9%"><col style="width:14.5%"><col style="width:12%"><col style="width:16.5%"><col style="width:12%"></colgroup>
+    <thead><tr><th>งบประมาณ</th><th class="c">รายการ</th><th class="r">วงเงินงบประมาณ (บาท)</th><th class="c">แล้วเสร็จ</th><th class="c">กำลังดำเนินการ</th><th class="c">รอดำเนินการ</th><th class="r">มูลค่าจัดซื้อแล้ว (บาท)</th><th>ความคืบหน้า</th></tr></thead><tbody>`;
+  present.forEach(b=>{
+    const r=fil.filter(i=>i.budget===b), c=cnt(r), a=sumA(r);
+    h+=`<tr><td class="nm">${BL[b]}</td><td class="c">${r.length}</td><td class="r num">${fmt(sumB(r))}</td><td class="c">${c.d}</td><td class="c">${c.r}</td><td class="c">${c.p}</td><td class="r num">${a?fmt(a):D}</td><td>${bar(pct(r))}</td></tr>`;
+  });
+  if(present.length>1)
+    h+=`<tr class="tot"><td>รวม</td><td class="c">${fil.length}</td><td class="r">${fmt(TB)}</td><td class="c">${C.d}</td><td class="c">${C.r}</td><td class="c">${C.p}</td><td class="r">${TA?fmt(TA):'—'}</td><td>${bar(pct(fil))}</td></tr>`;
+  h+='</tbody></table>';
+
+  /* รายละเอียดแยกตามงบ */
+  present.forEach(b=>{
+    const rows=fil.filter(i=>i.budget===b), bA=sumA(rows);
+    h+=`<div class="r2-sec${rows.length<=14?' keep':''}">
+      <div class="r2-h2">${BL[b]} <span>${rows.length} รายการ</span></div>
+      <table class="r2"><colgroup><col style="width:4%"><col style="width:25%"><col style="width:9%"><col style="width:12%"><col style="width:11%"><col style="width:6%"><col style="width:6%"><col style="width:11.5%"><col style="width:15.5%"></colgroup>
+      <thead><tr><th class="c">ที่</th><th>รายการครุภัณฑ์</th><th class="c">คุณลักษณะพิเศษ</th><th class="r">วงเงินงบประมาณรวม (บาท)</th><th>วิธีจัดซื้อ</th><th class="c">จำนวน</th><th class="c">หน่วย</th><th class="r">มูลค่าจัดซื้อรวม (บาท)</th><th>สถานะ</th></tr></thead><tbody>`;
+    rows.forEach((i,n)=>{
+      const pv=purchaseAmt(i);
+      h+=`<tr><td class="c">${n+1}</td><td class="nm">${esc(i.name)}</td>
+        <td class="spec-td">${i.specs&&i.specs.length?`<ul class="rpt-spec">${i.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:D}</td>
+        <td class="r num">${fmt(i.budgetAmt||0)}</td><td style="white-space:nowrap">${esc(i.method)}</td>
+        <td class="c">${i.qty?i.qty:D}</td><td class="c">${i.unit?esc(i.unit):D}</td>
+        <td class="r num">${pv?fmt(pv):D}</td><td>${stCell(i)}</td></tr>`;
+    });
+    h+=`<tr class="tot"><td></td><td>รวม${BL[b]}</td><td></td><td class="r">${fmt(sumB(rows))}</td><td></td><td></td><td></td><td class="r">${bA?fmt(bA):''}</td><td></td></tr>`;
+    if(present.length>1 && b===present[present.length-1])
+      h+=`<tr class="tot"><td></td><td>รวมงบประมาณทั้งสิ้น</td><td></td><td class="r">${fmt(TB)}</td><td></td><td></td><td></td><td class="r">${TA?fmt(TA):''}</td><td></td></tr>`;
+    h+='</tbody></table></div>';
+  });
+  h+=`<div class="r2-foot"><span>ระบบติดตามการจัดซื้อครุภัณฑ์ CULAC</span><span>ข้อมูล ณ วันที่ ${now}</span></div>`;
+  document.getElementById('rpt-content').innerHTML=h;
+}
+
+
+/* ===== Report ①: รายการจัดซื้อครุภัณฑ์ (plan list, no progress) ===== */
+function renderListReport(){
+  const it=GI();
+  const fil=RF==='all'?it:it.filter(i=>i.budget===RF);
+  const sum=a=>a.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+  const total=sum(fil), now=rptDate();
+  setPrintFooter(now); showRDth();
+  const present=['income','gov','other'].filter(b=>fil.some(i=>i.budget===b));
+
+  const bsum=present.map(b=>{
+    const r=fil.filter(i=>i.budget===b);
+    return `<div class="rpt-bsum lst ${b}">
+      <div class="rpt-bsum-hdr">${BL[b]}</div>
+      <div class="rpt-bsum-money"><div class="rpt-bsum-lbl">จำนวนรายการ</div><div class="rpt-bsum-amt">${r.length} <span>รายการ</span></div></div>
+      <div class="rpt-bsum-money"><div class="rpt-bsum-lbl">วงเงินงบประมาณ</div><div class="rpt-bsum-amt">${fmt(sum(r))} <span>บาท</span></div></div>
+    </div>`;
+  }).join('');
+
+  let tbl='';
+  present.forEach((b,bi)=>{
+    const rows=fil.filter(i=>i.budget===b);
+    tbl+=`<div class="rpt-section-hdr ${b}${bi>0?' next':''}"><span>${BL[b]}</span></div>
+    <table class="rpt-tbl lst-tbl">
+    <colgroup><col style="width:5%"><col style="width:40%"><col style="width:24%"><col style="width:17%"><col style="width:14%"></colgroup>
+    <thead><tr>
+      <th style="text-align:center">ที่</th>
+      <th>รายการครุภัณฑ์</th>
+      <th style="text-align:center">คุณลักษณะพิเศษ</th>
+      <th class="r">วงเงินงบประมาณรวม (บาท)</th>
+      <th style="white-space:nowrap">วิธีการจัดซื้อ</th>
+    </tr></thead><tbody>`;
+    let n=0;
+    [...new Set(rows.map(i=>i.category||''))].forEach(cat=>{
+      rows.filter(i=>(i.category||'')===cat).forEach(item=>{
+        n++;
+        const sp=item.specs&&item.specs.length?`<ul class="rpt-spec">${item.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="na">—</span>';
+        tbl+=`<tr>
+          <td style="text-align:center">${n}</td>
+          <td><div style="font-weight:600;color:var(--navy)">${esc(item.name)}</div></td>
+          <td class="spec-td">${sp}</td>
+          <td style="text-align:right;font-weight:700">${fmt(item.budgetAmt||0)}</td>
+          <td>${esc(item.method)}</td>
+        </tr>`;
+      });
+    });
+    tbl+=`<tr class="rpt-subtotal${b==='gov'?' gov':''}"><td colspan="3" style="text-align:right">รวม${BL[b]}</td><td class="r">${fmt(sum(rows))}</td><td></td></tr>`;
+    if(present.length>1&&bi===present.length-1)
+      tbl+=`<tr class="rpt-grand"><td colspan="3" style="text-align:right">รวมงบประมาณทั้งสิ้น</td><td class="r">${fmt(total)}</td><td style="font-size:13px">บาท</td></tr>`;
+    tbl+='</tbody></table>';
+  });
+  if(!present.length) tbl='<div style="padding:24px;font-weight:600">ยังไม่มีรายการครุภัณฑ์ในปีงบประมาณนี้</div>';
+
+  document.getElementById('rpt-content').innerHTML=`
+    <div class="rpt-header">
+      <div class="rpt-header-accent"></div>
+      <div class="rpt-header-body">
+        <div class="rpt-org">ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย (CULAC)</div>
+        <div class="rpt-title">รายการจัดซื้อครุภัณฑ์ประจำปีงบประมาณ ${CY}</div>
+        <div class="rpt-sub">${RF==='all'?'ทุกแหล่งงบประมาณ':BL[RF]}</div>
+        <div class="rpt-meta"><div class="rpt-header-date">ข้อมูล ณ วันที่<br><b style="font-size:13.5px;color:var(--navy)">${now}</b></div></div>
+      </div>
+    </div>
+    <div class="rpt-bsum-grid">${bsum}</div>
+    <div class="rpt-tables">${tbl}</div>
+    <div class="rpt-footer">
+      <span>ระบบติดตามการจัดซื้อครุภัณฑ์ CULAC • ปีงบประมาณ ${CY}</span>
+      <span>ข้อมูล ณ วันที่ ${now}</span>
+    </div>`;
+}
+
+function changeYear(y){
+  CY=y; BF='all';
+  document.getElementById('tb-sub').textContent='ปีงบประมาณ '+y;
+  const pg=document.querySelector('.page.active')?.id.replace('page-','');
+  showPage(pg||'dashboard');
+}
+
+/* ========== DASHBOARD ========== */
+function renderDash(){
+  const it=GI();
+  const tot=it.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+  const done=it.filter(i=>i.status==='completed').length;
+  const pct=it.length?Math.round(done/it.length*100):0;
+
+  // KPI summary row (overall)
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi-card a-blue">
+      <div class="kpi-label">วงเงินงบประมาณรวม</div>
+      <div class="kpi-val">${fmt(tot)}</div>
+      <div class="kpi-sub">บาท / ปีงบประมาณ ${CY}</div>
+    </div>
+    <div class="kpi-card a-blue">
+      <div class="kpi-label">รายการทั้งหมด</div>
+      <div class="kpi-val">${it.length}</div>
+      <div class="kpi-sub">รายการครุภัณฑ์</div>
+    </div>
+    <div class="kpi-card a-green">
+      <div class="kpi-label">แล้วเสร็จ</div>
+      <div class="kpi-val">${done}</div>
+      <div class="kpi-sub">จาก ${it.length} รายการ</div>
+    </div>
+    <div class="kpi-card ${pct>=80?'a-green':pct>=50?'a-amber':'a-blue'}">
+      <div class="kpi-label">ความคืบหน้าภาพรวม</div>
+      <div class="kpi-val">${pct}%</div>
+      <div class="kpi-sub">ทุกงบประมาณรวมกัน</div>
+    </div>`;
+
+  // Budget panels — แยกแต่ละงบ
+  const budgetOrder=['income','gov','other'];
+  const budgetsPresent=budgetOrder.filter(b=>it.some(i=>i.budget===b));
+  const circ=126; // 2π×20≈125.7
+  const r=20;
+  const cx=26,cy=26,sz=52;
+
+  let panels='';
+  if(!budgetsPresent.length){
+    panels='<div class="card"><div class="card-body"><div class="empty"><div class="empty-sub">ยังไม่มีข้อมูล</div></div></div></div>';
+  } else {
+    panels='<div class="bdg-panels">';
+    budgetsPresent.forEach(b=>{
+      const sub=it.filter(i=>i.budget===b);
+      const sd=sub.filter(i=>i.status==='completed').length;
+      const sinp=sub.filter(i=>!['pending','completed'].includes(i.status)).length;
+      const spend=sub.filter(i=>i.status==='pending').length;
+      const sp=sub.length?Math.round(sd/sub.length*100):0;
+      const st=sub.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+      const offset=circ*(1-sp/100);
+      const strokeCol=b==='gov'?'#9575CD':b==='other'?'#66BB6A':'#42A5F5';
+
+      // status breakdown for this budget
+      const sc={};
+      sub.forEach(i=>sc[i.status]=(sc[i.status]||0)+1);
+      let srows='';
+      SL.forEach(s=>{const c=sc[s.k]||0;if(!c)return;
+        srows+=`<div class="bdg-status-row"><span class="badge ${s.c}" style="font-size:11.5px">${s.l}</span><span style="font-size:13px;font-weight:700;color:var(--tx)">${c} รายการ</span></div>`;
+      });
+
+      panels+=`<div class="bdg-panel">
+        <div class="bdg-panel-hdr ${b}">
+          <div>
+            <div class="bdg-panel-title">${BL[b]}</div>
+            <div class="bdg-panel-sub">วงเงิน ${fmt(st)} บาท &nbsp;•&nbsp; ${sub.length} รายการ</div>
+          </div>
+          <div style="font-size:22px;opacity:.7">${b==='income'?'💰':b==='gov'?'🏛️':'📂'}</div>
+        </div>
+        <div class="bdg-panel-body">
+          <div class="bdg-ring-row">
+            <svg class="bdg-ring-svg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}">
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E8EDF5" stroke-width="6"/>
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${strokeCol}" stroke-width="6"
+                stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+                transform="rotate(-90 ${cx} ${cy})"/>
+              <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central"
+                font-family="Sarabun,sans-serif" font-size="10" font-weight="700" fill="${strokeCol}">${sp}%</text>
+            </svg>
+            <div class="bdg-ring-info">
+              <div class="bdg-ring-pct" style="color:${strokeCol}">${sp}%</div>
+              <div class="bdg-ring-lbl">ความคืบหน้า</div>
+            </div>
+          </div>
+          <div class="bdg-kpi-row">
+            <div class="bdg-kpi"><div class="bdg-kpi-val" style="color:var(--green)">${sd}</div><div class="bdg-kpi-lbl">แล้วเสร็จ</div></div>
+            <div class="bdg-kpi"><div class="bdg-kpi-val" style="color:var(--amber)">${sinp}</div><div class="bdg-kpi-lbl">กำลังดำเนินการ</div></div>
+            <div class="bdg-kpi"><div class="bdg-kpi-val" style="color:var(--tx3)">${spend}</div><div class="bdg-kpi-lbl">รอดำเนินการ</div></div>
+          </div>
+          <div class="bdg-status-list">${srows}</div>
+        </div>
+      </div>`;
+    });
+    panels+='</div>';
+  }
+  document.getElementById('budget-panels').innerHTML=panels;
+
+  // Overall status summary
+  const sc={};
+  it.forEach(i=>sc[i.status]=(sc[i.status]||0)+1);
+  let sh='';
+  SL.forEach(s=>{
+    const c=sc[s.k]||0;if(!c)return;
+    const pctS=it.length?Math.round(c/it.length*100):0;
+    sh+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr)">
+      <span class="badge ${s.c}">${s.l}</span>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:120px;height:5px;border-radius:3px;background:var(--bg);overflow:hidden"><div style="height:100%;border-radius:3px;background:#94A3B8;width:${pctS}%"></div></div>
+        <span style="font-size:13px;font-weight:700;color:var(--tx);min-width:70px;text-align:right">${c} รายการ (${pctS}%)</span>
+      </div>
+    </div>`;
+  });
+  document.getElementById('status-area').innerHTML=sh||'<div class="empty"><div class="empty-sub">ยังไม่มีข้อมูล</div></div>';
+}
+
+/* ========== ITEMS TABLE ========== */
+function renderItems(){
+  const it=GI();
+  const bts=['all',...new Set(it.map(i=>i.budget))];
+
+  document.getElementById('filter-bar').innerHTML=bts.map(b=>{
+    const cnt=b==='all'?it.length:it.filter(i=>i.budget===b).length;
+    const label=b==='all'?'ทุกงบประมาณ':BL[b];
+    const activeClass=BF===b?(b==='gov'?' active-gov':' active'):'';
+    return`<button class="fp${activeClass}" onclick="setFilter('${b}')">${label} (${cnt})</button>`;
+  }).join('');
+
+  const fil=BF==='all'?it:it.filter(i=>i.budget===BF);
+  let html='<table><thead><tr><th style="width:38px">ลำดับ</th><th style="min-width:240px">ชื่อรายการ</th><th style="width:58px;text-align:center">จำนวน</th><th style="width:60px;text-align:center">หน่วย</th><th style="width:120px;text-align:right">ราคา/หน่วย (บาท)</th><th style="width:130px;text-align:right">วงเงิน (บาท)</th><th style="width:120px">วิธีจัดซื้อ</th><th style="text-align:center">คุณลักษณะพิเศษ</th><th style="width:200px">สถานะ / ความคืบหน้า</th><th style="width:75px">จัดการ</th></tr></thead><tbody>';
+
+  if(!fil.length){
+    html+='<tr><td colspan="10"><div class="empty"><div class="empty-icon">📦</div><div class="empty-title">ยังไม่มีรายการครุภัณฑ์</div><div class="empty-sub">กดปุ่ม "เพิ่มรายการ" เพื่อเริ่มต้น</div></div></td></tr>';
+  } else {
+    // Group by budget type then render with section headers
+    const budgetOrder=['income','gov','other'];
+    const budgetsPresent=budgetOrder.filter(b=>fil.some(i=>i.budget===b));
+    const showSections=true; // แสดงหัวงบเสมอ แทนคอลัมน์งบประมาณ
+
+    let rowIdx=0;
+    budgetsPresent.forEach(b=>{
+      const rows=fil.filter(i=>i.budget===b);
+      if(!rows.length)return;
+      if(showSections){
+        const bTotal=rows.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+        html+=`<tr class="${b!==budgetsPresent[0]?'sec-next':''}"><td colspan="10" style="padding:0"><div class="budget-section-hdr ${BFill[b]}">${BL[b]} — ${rows.length} รายการ / วงเงิน ${fmt(bTotal)} บาท</div></td></tr>`;
+      }
+      // Group by category
+      const cats=[...new Set(rows.map(i=>i.category||''))];
+      cats.forEach(cat=>{
+        const catRows=rows.filter(i=>(i.category||'')=== cat);
+        if(cat){
+        }
+        catRows.forEach(item=>{
+          rowIdx++;
+          const s=SM[item.status]||SM.pending;
+          const sp=item.specs&&item.specs.length
+            ?`<ul class="spec-ul">${item.specs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`
+            :'<span class="na">—</span>';
+          html+=`<tr>
+            <td style="text-align:center">${rowIdx}</td>
+            <td><div style="font-weight:600;color:var(--tx)">${esc(item.name)}</div>${item.note?`<div style="font-size:11.5px;color:var(--tx);margin-top:2px">${esc(item.note)}</div>`:''}</td>
+            <td style="text-align:center;color:var(--tx)">${item.qty||'—'}</td>
+            <td style="color:var(--tx);text-align:center">${item.unit?esc(item.unit):'<span class="na">—</span>'}</td>
+            <td style="text-align:right;color:var(--tx)">${showPrice(item)?fmt(item.unitPrice):'<span class="na">—</span>'}</td>
+            <td style="text-align:right;font-weight:600;color:var(--tx)">${fmt(item.budgetAmt||0)}</td>
+            <td style="color:var(--tx);white-space:nowrap">${esc(item.method)}</td>
+            <td class="spec-cell">${sp}</td>
+            <td>${stCell(item)}</td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn btn-sm" onclick="openEdit(${item.id})">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="confirmDel(${item.id})">🗑️</button>
+            </div></td>
+          </tr>`;
+        });
+      });
+      if(showSections){
+        const bTotal=rows.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+        const cls=b==='gov'?'sub-total-row gov':'sub-total-row';
+        html+=`<tr class="${cls}"><td colspan="5" style="text-align:right">รวม${BL[b]}</td><td style="text-align:right">${fmt(bTotal)}</td><td colspan="4"></td></tr>`;
+      }
+    });
+    // Grand total
+    const gt=fil.reduce((s,i)=>s+Number(i.budgetAmt||0),0);
+    if(budgetsPresent.length>1) html+=`<tr class="grand-total-row"><td colspan="5" style="text-align:right">รวมงบประมาณทั้งสิ้น</td><td style="text-align:right">${fmt(gt)}</td><td colspan="4"></td></tr>`;
+  }
+  html+='</tbody></table>';
+  document.getElementById('tbl-area').innerHTML=html;
+}
+
+function setFilter(b){BF=b;renderItems()}
+
+/* ========== MANAGE ========== */
+const MG_IC={"all": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"><path d=\"M12 3 2.5 8 12 13l9.5-5z\"/><path d=\"m2.5 12.5 9.5 5 9.5-5\"/><path d=\"m2.5 17 9.5 5 9.5-5\"/></svg>", "pending": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "inprogress": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 11a8 8 0 0 0-14.3-4.6L4 8\"/><path d=\"M4 3v5h5\"/><path d=\"M4 13a8 8 0 0 0 14.3 4.6L20 16\"/><path d=\"M20 21v-5h-5\"/></svg>", "completed": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.7 2.7L16 10\"/></svg>", "income": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><ellipse cx=\"12\" cy=\"5.5\" rx=\"7\" ry=\"2.5\"/><path d=\"M5 5.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4\"/><path d=\"M5 9.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4\"/><path d=\"M5 13.5v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4\"/></svg>", "gov": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M3 9 12 4l9 5z\"/><path d=\"M5 10v7M9.5 10v7M14.5 10v7M19 10v7\"/><path d=\"M3 20h18M4 17.5h16\"/></svg>", "other": "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"><path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/></svg>"};
+let MF='all';
+function setMF(f){ MF=f; renderManage(); }
+function mgMatch(i){ return MF==='all'||i.status===MF; }
+function renderManage(){
+  const it=GI(); it.forEach(setStatusFromStep);
+  const order=['income','gov','other'].filter(k=>it.some(i=>i.budget===k));
+  const st=document.getElementById('mg-stats'), tb=document.getElementById('mg-table');
+  if(!order.length){
+    st.innerHTML='';
+    tb.innerHTML='<div class="mg-empty">ยังไม่มีรายการครุภัณฑ์ในปีงบประมาณ '+CY+'<br>กด + เพิ่มรายการ เพื่อเริ่มต้น</div>';
+    return;
+  }
+  const n={all:it.length,pending:0,inprogress:0,completed:0}; it.forEach(i=>n[i.status]++);
+  const L={all:'ทั้งหมด',pending:'รอดำเนินการ',inprogress:'กำลังดำเนินการ',completed:'แล้วเสร็จ'};
+  st.innerHTML='<div class="mg-stats">'+['all','pending','inprogress','completed'].map(k=>
+    `<div class="sc ${k}${MF===k?' on':''}" onclick="setMF('${k}')" title="กดเพื่อแสดงเฉพาะ${L[k]}"><div class="ic">${MG_IC[k]}</div><div><div class="lb">${L[k]}</div><div class="n">${n[k]}</div></div></div>`).join('')+'</div>';
+  const D='<span class="na">—</span>';
+  let h='', shown=0;
+  order.forEach(k=>{
+    const all=it.filter(i=>i.budget===k);
+    const rows=all.map((i,x)=>({i,no:x+1})).filter(o=>mgMatch(o.i));
+    if(!rows.length) return;
+    shown+=rows.length;
+    h+=`<div class="bcard"><div class="bcard-h"><span class="bi">${MG_IC[k]||MG_IC.other}</span>${BL[k]} <small>${MF==='all'?all.length:rows.length+' จาก '+all.length} รายการ</small></div>
+    <div class="tbl-wrap"><table class="up2"><thead><tr>
+      <th class="c" style="width:70px">ลำดับ</th><th>รายการครุภัณฑ์</th><th class="r" style="width:140px">วงเงิน (บาท)</th><th style="width:130px">วิธีจัดซื้อ</th>
+      <th style="width:310px">ขั้นตอนปัจจุบัน</th><th class="r" style="width:190px">มูลค่าจัดซื้อจริง (บาท)</th><th style="width:120px">อัปเดตล่าสุด</th></tr></thead><tbody>`;
+    rows.forEach(({i,no})=>{
+      const Ls=stepList(i), done=i.status==='completed', cls=done?' done':i.status==='inprogress'?' run':'', canAmt=i.step>=amtFrom(Ls);
+      h+=`<tr data-id="${i.id}">
+        <td class="c">${no}</td>
+        <td><span class="up-name" onclick="openEdit(${i.id})" title="กดเพื่อแก้ไขหรือลบรายการ">${esc(i.name)}</span></td>
+        <td class="r num">${fmt(i.budgetAmt||0)}</td>
+        <td style="white-space:nowrap">${esc(i.method)}</td>
+        <td><select class="up-sel${cls}" onchange="mgSetStep(${i.id},this.value)">${Ls.map((x,j)=>`<option value="${j}"${j===i.step?' selected':''}>${j===Ls.length-1?'✓ ':''}${esc(x)}</option>`).join('')}</select></td>
+        <td class="r">${canAmt?`<input class="up-amt${done?' done':''}" type="text" inputmode="decimal" value="${i.actualAmt?fmt(i.actualAmt):''}" placeholder="กรอกมูลค่า" onfocus="this.value=this.value.replace(/,/g,'')" onchange="mgSetAmt(${i.id},this.value)">`:D}</td>
+        <td class="up-date">${i.updated?thShort(i.updated):D}</td>
+      </tr>`;
+    });
+    if(MF==='all'){
+      const tB=all.reduce((x,i)=>x+Number(i.budgetAmt||0),0), tA=all.reduce((x,i)=>x+purchaseAmt(i),0);
+      h+=`<tr class="sp"><td colspan="7"></td></tr><tr class="tot"><td></td><td>รวม${BL[k]}</td><td class="r"><span class="big">${fmt(tB)}</span></td><td></td><td></td><td class="r"><span class="big">${tA?fmt(tA):'—'}</span></td><td></td></tr>`;
+    }
+    h+='</tbody></table></div></div>';
+  });
+  tb.innerHTML=shown?h:`<div class="mg-empty">ไม่มีรายการในกลุ่ม “${L[MF]}”</div>`;
+}
+function flashSaved(){
+  const e=document.getElementById('autosave'); if(!e)return;
+  e.textContent='✓ บันทึกแล้ว'; clearTimeout(flashSaved._t); flashSaved._t=setTimeout(()=>e.textContent='',2500);
+}
+function mgSetStep(id,v){
+  const it=GI(), i=it.find(x=>x.id===id); if(!i)return;
+  const L=stepList(i), oldName=L[i.step];
+  i.step=Number(v); i.updated=todayISO(); setStatusFromStep(i);
+  if(i.step<amtFrom(L)) i.actualAmt=null;
+  save(CY,it);
+  const logs=GL(); logs.unshift({id:Date.now(),iid:id,name:i.name,budget:i.budget,date:i.updated,from:oldName,to:i.stepName,stepNo:i.step+1,stepN:L.length});
+  saveLogs(CY,logs);
+  renderManage(); flashSaved();
+}
+function mgSetAmt(id,v){
+  const it=GI(), i=it.find(x=>x.id===id); if(!i)return;
+  const n=parseFloat(String(v).replace(/,/g,''));
+  i.actualAmt=isNaN(n)?null:n; i.updated=todayISO();
+  save(CY,it);
+  const logs=GL(); logs.unshift({id:Date.now(),iid:id,name:i.name,budget:i.budget,date:i.updated,to:'บันทึกมูลค่าจัดซื้อจริง '+(i.actualAmt!=null?fmt(i.actualAmt)+' บาท':'(ลบออก)')});
+  saveLogs(CY,logs);
+  renderManage(); flashSaved();
+}
+function loadStepsForm(){
+  const c=getStepsCfg();
+  document.getElementById('cfg-steps-spec').value=c.spec.join('\n');
+  document.getElementById('cfg-steps-ebid').value=c.ebid.join('\n');
+}
+function saveSteps(){
+  const rd=id=>document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const spec=rd('cfg-steps-spec'), ebid=rd('cfg-steps-ebid');
+  if(spec.length<2||ebid.length<2){alert('แต่ละวิธีต้องมีอย่างน้อย 2 ขั้นตอน');return}
+  const c=getCfg(); c.steps={spec,ebid};
+  localStorage.setItem('culac_cfg',JSON.stringify(c)); cloudPush('cfg',c);
+  const it=GI(); it.forEach(setStatusFromStep); save(CY,it);
+  const e=document.getElementById('steps-saved'); e.style.display='inline'; setTimeout(()=>e.style.display='none',2500);
+}
+
+/* ========== LOG ========== */
+function renderLog(){
+  const logs=GL();
+  if(!logs.length){
+    document.getElementById('log-area').innerHTML='<div class="empty"><div class="empty-icon">🕐</div><div class="empty-title">ยังไม่มีประวัติการอัปเดต</div></div>';
+    return;
+  }
+  document.getElementById('log-area').innerHTML=logs.map(l=>{
+    const dotCls=/แล้วเสร็จ/.test(l.to||'')?' g':l.budget==='gov'?' p':'';
+    const d=/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')?thShort(l.date):esc(l.date||'');
+    const to=l.to&&!['pending','inprogress','completed','approved','bidding','contracted','delivered'].includes(l.to)?l.to:(l.progress||SM[l.to]?.l||LEGACY[l.to]||'');
+    return`<div class="log-row"><div class="log-dot${dotCls}"></div><div class="log-cnt">
+      <div class="log-item">${esc(l.name)}</div>
+      <div style="font-weight:600;color:var(--navy);font-size:13.5px">${esc(to)}</div>
+      <div class="log-meta">${d}</div>
+      <div class="log-meta">${BL[l.budget]||''}</div></div></div>`;
+  }).join('');
+}
+function clearLogs(){if(!confirm('ล้างประวัติทั้งหมดของปีงบประมาณ '+CY+' หรือไม่?'))return;saveLogs(CY,[]);renderLog();}
+
+/* ========== MODAL ========== */
+function openAddModal(){
+  EID=null;
+  document.getElementById('mo-del').style.display='none';
+  document.getElementById('mo-title').textContent='เพิ่มรายการครุภัณฑ์';
+  ['f-name','f-qty','f-unit','f-price','f-budget-amt','f-total','f-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-budget').value='income';
+  document.getElementById('f-category').value='';
+  document.getElementById('f-method').value='เฉพาะเจาะจง';
+  document.getElementById('mo-alert').style.display='none';
+  resetSpec([]);
+  document.getElementById('mo').classList.add('open');
+}
+function openEdit(id){
+  const item=GI().find(i=>i.id===id);if(!item)return;
+  EID=id;
+  document.getElementById('mo-del').style.display='';
+  document.getElementById('mo-title').textContent='แก้ไขรายการครุภัณฑ์';
+  document.getElementById('f-name').value=item.name;
+  document.getElementById('f-budget').value=item.budget;
+  document.getElementById('f-category').value=item.category||'';
+  document.getElementById('f-qty').value=item.qty||'';
+  document.getElementById('f-unit').value=item.unit||'';
+  document.getElementById('f-price').value=item.unitPrice||'';
+  document.getElementById('f-budget-amt').value=item.budgetAmt||'';
+  document.getElementById('f-total').value=item.qty&&item.unitPrice?fmt(item.qty*item.unitPrice):'';
+  document.getElementById('f-method').value=item.method;
+  document.getElementById('f-note').value=item.note||'';
+  document.getElementById('mo-alert').style.display='none';
+  resetSpec(item.specs||[]);
+  document.getElementById('mo').classList.add('open');
+}
+function closeMo(){document.getElementById('mo').classList.remove('open')}
+function calcTotal(){
+  const q=parseFloat(document.getElementById('f-qty').value)||0;
+  const p=parseFloat(document.getElementById('f-price').value)||0;
+  document.getElementById('f-total').value=q&&p?fmt(q*p):'';
+}
+function saveItem(){
+  const name=document.getElementById('f-name').value.trim();
+  const budget=document.getElementById('f-budget').value;
+  const category=document.getElementById('f-category').value;
+  const qty=document.getElementById('f-qty').value?parseFloat(document.getElementById('f-qty').value):null;
+  const unit=document.getElementById('f-unit').value.trim();
+  const unitPrice=document.getElementById('f-price').value?parseFloat(document.getElementById('f-price').value):null;
+  const budgetAmt=parseFloat(document.getElementById('f-budget-amt').value)||0;
+  const method=document.getElementById('f-method').value;
+  const note=document.getElementById('f-note').value.trim();
+  const specs=getSpecs();
+  const ma=document.getElementById('mo-alert');
+  if(!name){ma.textContent='กรุณาระบุชื่อรายการครุภัณฑ์';ma.className='alert alert-error';ma.style.display='block';return}
+  if(!budgetAmt){ma.textContent='กรุณาระบุวงเงินงบประมาณ';ma.className='alert alert-error';ma.style.display='block';return}
+  const it=GI();
+  if(EID){
+    const idx=it.findIndex(i=>i.id===EID);
+    if(idx>=0)it[idx]=setStatusFromStep({...it[idx],name,budget,category,qty,unit,unitPrice,budgetAmt,method,specs,note});
+  } else {
+    it.push(setStatusFromStep({id:nid(it),name,budget,category,qty,unit,unitPrice,budgetAmt,method,status:'pending',step:0,actualAmt:null,updated:'',progress:'',specs,note}));
+  }
+  save(CY,it);closeMo();refreshPage();
+}
+
+/* ========== BULLET EDITOR ========== */
+function resetSpec(arr){
+  document.getElementById('spec-list').innerHTML='';
+  arr.forEach(v=>appendSpec(v));
+}
+function appendSpec(v){
+  const li=document.createElement('li');li.className='bullet-item';
+  li.innerHTML=`<span class="b-dot">•</span><input class="b-input" type="text" value="${esc(v)}" placeholder="ระบุคุณลักษณะ..."><button class="b-del" onclick="this.closest('li').remove()">×</button>`;
+  document.getElementById('spec-list').appendChild(li);
+}
+function addBullet(){appendSpec('');setTimeout(()=>{const ins=document.querySelectorAll('.b-input');if(ins.length)ins[ins.length-1].focus()},50)}
+function getSpecs(){return[...document.querySelectorAll('.b-input')].map(i=>i.value.trim()).filter(Boolean)}
+
+/* ========== DELETE ========== */
+function confirmDel(id){
+  DID=id;
+  const item=GI().find(i=>i.id===id);
+  document.getElementById('co-msg').textContent=`ต้องการลบ "${item?.name||'รายการนี้'}" ออกจากระบบหรือไม่?`;
+  document.getElementById('co-ok').onclick=()=>{doDelete(DID);closeCo()};
+  document.getElementById('co').classList.add('open');
+}
+function closeCo(){document.getElementById('co').classList.remove('open')}
+function doDelete(id){const it=GI().filter(i=>i.id!==id);save(CY,it);refreshPage();}
+function refreshPage(){const pg=document.querySelector('.page.active')?.id.replace('page-','')||'manage';showPage(pg);}
+
+/* ========== PRINT ==========
+   พิมพ์หน้าที่เปิดอยู่ (ไม่พาไปหน้าอื่น) — หน้ารายงานจะสร้างรายงานล่าสุดก่อนพิมพ์ */
+function preparePrint(){
+  const pg=document.querySelector('.page.active')?.id.replace('page-','')||'manage';
+  document.body.classList.toggle('pr-report',pg==='report');
+  if(pg==='report'){ try{renderReport()}catch(e){} }
+  else setPrintFooter(thDate(), pg==='manage'?'landscape':'portrait');
+}
+function printReport(){ preparePrint(); setTimeout(()=>window.print(),200); }
+window.addEventListener('beforeprint',preparePrint);
+
+/* ========== INIT ========== */
+/* ========== CLOUD SYNC (Google Apps Script + Google Sheet) ==========
+   ข้อมูลเก็บในเครื่องเสมอ (ใช้งานได้แม้ออฟไลน์) และส่งขึ้น Sheet ทุกครั้งที่บันทึก
+   เปิดระบบ / กลับมาที่แท็บ → โหลดข้อมูลล่าสุดจาก Sheet ให้ทุกเครื่องเห็นชุดเดียวกัน */
+const GAS_URL_DEFAULT=''; // ใส่ URL เว็บแอปตรงนี้ได้ ถ้าต้องการให้ทุกเครื่องเชื่อมต่อเองโดยไม่ต้องตั้งค่า
+function gasCfg(){try{const g=JSON.parse(localStorage.getItem('culac_gas')||'{}');if(!g.url&&GAS_URL_DEFAULT)g.url=GAS_URL_DEFAULT;return g}catch(e){return{url:GAS_URL_DEFAULT}}}
+function lsKey(k){return k==='cfg'?'culac_cfg':k.replace(/^items_/,'culac_items_').replace(/^logs_/,'culac_log_')}
+function pendGet(){try{return JSON.parse(localStorage.getItem('culac_pending')||'{}')}catch(e){return{}}}
+function pendSet(p){localStorage.setItem('culac_pending',JSON.stringify(p))}
+function syncSt(state,txt){
+  const b=document.getElementById('sync-st');if(!b)return;
+  b.className='btn sync-btn '+(state||'');
+  b.textContent=txt;
+}
+const _pushT={};
+function cloudPush(k,v){
+  const g=gasCfg();
+  if(!g.url){syncSt('','💾 เก็บในเครื่องนี้');return}
+  const p=pendGet();p[k]=1;pendSet(p);
+  clearTimeout(_pushT[k]);
+  _pushT[k]=setTimeout(()=>sendKey(k,v),500);
+  syncSt('busy','⏳ กำลังบันทึก…');
+}
+async function sendKey(k,v){
+  const g=gasCfg();if(!g.url)return false;
+  try{
+    const r=await fetch(g.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'set',key:g.key||'',k,v})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'error');
+    const p=pendGet();delete p[k];pendSet(p);
+    if(!Object.keys(p).length)syncSt('ok','☁️ บันทึกขึ้น Sheet แล้ว');
+    return true;
+  }catch(e){
+    syncSt('err','⚠️ ยังไม่ได้บันทึกขึ้น Sheet');
+    return false;
+  }
+}
+async function flushPending(){
+  const p=pendGet();
+  for(const k of Object.keys(p)){
+    const raw=localStorage.getItem(lsKey(k));
+    if(raw!=null)await sendKey(k,JSON.parse(raw));
+  }
+}
+async function cloudPull(manual){
+  const g=gasCfg();
+  if(!g.url){syncSt('','💾 เก็บในเครื่องนี้');if(manual)showPage('settings');return false}
+  syncSt('busy','⏳ กำลังโหลด…');
+  try{
+    await flushPending();                       // ส่งของที่ค้างในเครื่องก่อน
+    const r=await fetch(g.url+(g.url.includes('?')?'&':'?')+'action=all&key='+encodeURIComponent(g.key||''));
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'error');
+    const p=pendGet();
+    Object.entries(j.data||{}).forEach(([k,v])=>{ if(!p[k]) localStorage.setItem(lsKey(k),JSON.stringify(v)); });
+    syncSt(Object.keys(p).length?'err':'ok',Object.keys(p).length?'⚠️ ยังไม่ได้บันทึกขึ้น Sheet':'☁️ ข้อมูลล่าสุดจาก Sheet');
+    const pg=document.querySelector('.page.active')?.id.replace('page-','')||'dashboard';
+    const ae=document.activeElement; if(pg!=='settings'&&!(ae&&ae.matches&&ae.matches('input,textarea,select')))showPage(pg);
+    return true;
+  }catch(e){
+    syncSt('err','⚠️ เชื่อมต่อ Sheet ไม่ได้');
+    return false;
+  }
+}
+async function saveGas(){
+  const url=document.getElementById('cfg-gas-url').value.trim();
+  const key=document.getElementById('cfg-gas-key').value.trim();
+  const msg=document.getElementById('gas-msg');
+  if(url&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){msg.style.color='var(--red)';msg.textContent='URL ต้องเป็นเว็บแอปของ Google Apps Script และลงท้ายด้วย /exec';return}
+  localStorage.setItem('culac_gas',JSON.stringify({url,key}));
+  if(!url){msg.style.color='var(--tx)';msg.textContent='ยกเลิกการเชื่อมต่อแล้ว ข้อมูลเก็บในเครื่องนี้เท่านั้น';syncSt('','💾 เก็บในเครื่องนี้');return}
+  msg.style.color='var(--tx)';msg.textContent='กำลังทดสอบการเชื่อมต่อ…';
+  const ok=await cloudPull(false);
+  msg.style.color=ok?'#1B7E3A':'var(--red)';
+  msg.textContent=ok?'✓ เชื่อมต่อสำเร็จ — ถ้า Sheet ยังว่าง ให้กด "ส่งข้อมูลในเครื่องนี้ขึ้น Sheet" หนึ่งครั้ง':'เชื่อมต่อไม่ได้ — ตรวจ URL, รหัส API และการตั้งค่า "ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน"';
+}
+async function cloudPushAll(){
+  const msg=document.getElementById('gas-msg');
+  if(!gasCfg().url){msg.style.color='var(--red)';msg.textContent='กรุณาใส่ URL เว็บแอปและกด "บันทึกและเชื่อมต่อ" ก่อน';return}
+  if(!confirm('ส่งข้อมูลทุกปีงบประมาณในเครื่องนี้ขึ้น Sheet และแทนที่ข้อมูลเดิมใน Sheet หรือไม่?'))return;
+  msg.style.color='var(--tx)';msg.textContent='กำลังส่งข้อมูล…';
+  let n=0,fail=0;
+  for(let i=0;i<localStorage.length;i++){
+    const lk_=localStorage.key(i);
+    const m=/^culac_(items|log)_(\d{4})$/.exec(lk_);
+    let k=null;
+    if(m)k=(m[1]==='items'?'items_':'logs_')+m[2];
+    else if(lk_==='culac_cfg')k='cfg';
+    if(!k)continue;
+    (await sendKey(k,JSON.parse(localStorage.getItem(lk_))))?n++:fail++;
+  }
+  msg.style.color=fail?'var(--red)':'#1B7E3A';
+  msg.textContent=fail?`ส่งได้ ${n} ชุด ส่งไม่สำเร็จ ${fail} ชุด`:`✓ ส่งข้อมูลขึ้น Sheet แล้ว ${n} ชุด`;
+}
+
+/* ========== สำรอง / นำเข้า JSON (v29) ========== */
+const BK_APP='culac-procurement';
+function bkYears(){
+  const ys=new Set([String(CY)]);
+  for(let i=0;i<localStorage.length;i++){const m=/^culac_(items|log)_(\d{4})$/.exec(localStorage.key(i)); if(m) ys.add(m[2]);}
+  return [...ys].sort();
+}
+function bkData(){
+  const years={};
+  bkYears().forEach(y=>{ years[y]={items:loadItems(y), logs:loadLogs(y)}; });
+  return {app:BK_APP, version:'v29', exportedAt:new Date().toISOString(), exportedTh:thDate()+' เวลา '+new Date().toTimeString().slice(0,5)+' น.', years, cfg:getCfg()};
+}
+function bkDownload(obj,tag){
+  const d=new Date(), pad=x=>String(x).padStart(2,'0');
+  const stamp=(d.getFullYear()+543)+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='CULAC_procurement_'+(tag||'backup')+'_'+stamp+'.json'; /* ชื่อไฟล์ภาษาอังกฤษ: เบราว์เซอร์บางตัวไม่รับชื่อไฟล์ภาษาไทย */
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function bkMsg(t,ok){ const e=document.getElementById('bk-msg'); if(!e)return; e.style.color=ok?'#15803D':'var(--red)'; e.innerHTML=t; }
+function exportJSON(){
+  const o=bkData(); bkDownload(o,'backup');
+  const n=Object.entries(o.years).map(([y,v])=>`ปีงบ ${y} ${v.items.length} รายการ`).join('<br>');
+  bkMsg('✓ ดาวน์โหลดไฟล์สำรองแล้ว<br>'+n,true);
+}
+function bkParse(obj){
+  if(Array.isArray(obj)) return {years:{[CY]:{items:obj}}};
+  if(obj&&typeof obj==='object'){
+    if(obj.years&&typeof obj.years==='object') return obj;
+    if(Array.isArray(obj.items)) return {years:{[obj.year||CY]:{items:obj.items,logs:obj.logs}}};
+  }
+  return null;
+}
+function importJSON(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    inp.value='';
+    let obj; try{obj=JSON.parse(rd.result)}catch(e){bkMsg('อ่านไฟล์ไม่ได้ ไฟล์นี้ไม่ใช่ไฟล์ JSON',false);return}
+    const b=bkParse(obj);
+    const ys=b?Object.keys(b.years).filter(y=>/^\d{4}$/.test(y)&&b.years[y]&&Array.isArray(b.years[y].items)):[];
+    if(!ys.length){bkMsg('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบติดตามการจัดซื้อครุภัณฑ์',false);return}
+    const bad=ys.find(y=>b.years[y].items.some(i=>!i||typeof i!=='object'||!i.name));
+    if(bad){bkMsg('ข้อมูลในไฟล์ไม่ครบ (ปีงบ '+bad+' มีรายการที่ไม่มีชื่อครุภัณฑ์) จึงไม่นำเข้า',false);return}
+    const lines=ys.map(y=>'ปีงบประมาณ '+y+' : '+b.years[y].items.length+' รายการ').join('\n');
+    if(!confirm('นำเข้าข้อมูลจากไฟล์ "'+f.name+'"'+(b.exportedTh?'\n(สำรองเมื่อ '+b.exportedTh+')':'')+'\n\n'+lines+
+      '\n\nข้อมูลของปีงบประมาณข้างต้นในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลในไฟล์'+(gasCfg().url?' และส่งขึ้น Google Sheet':'')+
+      '\nระบบจะดาวน์โหลดไฟล์สำรองของข้อมูลปัจจุบันให้ก่อน\n\nต้องการนำเข้าหรือไม่?')) {bkMsg('ยกเลิกการนำเข้า',false);return}
+    bkDownload(bkData(),'before-import');
+    ys.forEach(y=>{
+      const items=b.years[y].items.map(i=>normItem({...i}));
+      items.forEach((i,x)=>{ if(i.id==null) i.id=x+1; });
+      save(y,items);
+      if(Array.isArray(b.years[y].logs)) saveLogs(y,b.years[y].logs);
+    });
+    if(b.cfg&&typeof b.cfg==='object'){ const c={...getCfg(),...b.cfg}; localStorage.setItem('culac_cfg',JSON.stringify(c)); cloudPush('cfg',c); }
+    loadCfgForm();
+    bkMsg('✓ นำเข้าแล้ว<br>'+ys.map(y=>'ปีงบ '+y+' '+b.years[y].items.length+' รายการ').join('<br>'),true);
+  };
+  rd.onerror=()=>bkMsg('อ่านไฟล์ไม่ได้',false);
+  rd.readAsText(f,'utf-8');
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull(false)});
+showPage('manage');
+cloudPull(false);
+</script>
+</body>
+</html>
